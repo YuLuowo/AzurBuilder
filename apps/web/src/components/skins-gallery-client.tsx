@@ -426,7 +426,7 @@ export function SkinsGalleryClient({
                         </Badge>
                       </div>
                       <p className="text-xs leading-relaxed text-zinc-300">
-                        {highlightMatch(hit.text, initialFilters.q)}
+                        {highlightMatch(hit.text.replace(/\|nil$/gi, "").trim(), initialFilters.q)}
                       </p>
                     </div>
                   </Link>

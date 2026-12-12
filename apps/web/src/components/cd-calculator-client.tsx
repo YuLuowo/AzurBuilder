@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { fetchEquipments, fetchShipDetail, fetchShips, getAssetUrl } from "@/lib/api";
+import { fetchAllShipsCompact, fetchEquipments, fetchShipDetail, getAssetUrl } from "@/lib/api";
 import {
   type EquipmentListItem,
   HULL_TYPE_FALLBACK_MAP,
@@ -113,21 +113,23 @@ export function CdCalculatorClient({ initialPreset }: { initialPreset?: string |
   const [planes, setPlanes] = useState<EquipmentListItem[]>([]);
   const [bbGuns, setBbGuns] = useState<EquipmentListItem[]>([]);
 
-  // Initial load of backline ships + planes + BB guns
+  // Initial load of ALL backline ships + planes + BB guns
   useEffect(() => {
     void Promise.all([
-      fetchShips(new URLSearchParams({ sort: "rarity", order: "desc", pageSize: "100" })),
+      fetchAllShipsCompact(),
       fetchEquipments(
         new URLSearchParams({ types: "7,8,9", sort: "rarity", order: "desc", pageSize: "100" }),
       ),
       fetchEquipments(
         new URLSearchParams({ types: "4", sort: "rarity", order: "desc", pageSize: "100" }),
       ),
-    ]).then(([shipsRes, planesRes, gunsRes]) => {
-      const mainShips = (shipsRes?.items ?? []).filter((s) => {
-        const hull = HULL_TYPE_FALLBACK_MAP[s.hullType];
-        return hull?.teamType === "main";
-      });
+    ]).then(([allShipsList, planesRes, gunsRes]) => {
+      const mainShips = allShipsList
+        .filter((s) => {
+          const hull = HULL_TYPE_FALLBACK_MAP[s.hullType];
+          return hull?.teamType === "main";
+        })
+        .sort((a, b) => b.rarity - a.rarity || a.indexId - b.indexId);
       setBacklineShips(mainShips);
       setPlanes((planesRes?.items ?? []).filter((e) => (e.baseReloadSec ?? 0) > 0));
       setBbGuns((gunsRes?.items ?? []).filter((e) => (e.baseReloadSec ?? 0) > 0));
@@ -455,7 +457,8 @@ export function CdCalculatorClient({ initialPreset }: { initialPreset?: string |
                   <div>
                     <span className="text-[11px] text-zinc-500">選擇艦船</span>
                     <select
-                      value={row.shipGroupId ?? ""}
+                      key={`ship-select-${row.id}-${backlineShips.length}`}
+                      value={row.shipGroupId !== null ? String(row.shipGroupId) : ""}
                       onChange={(e) =>
                         updateRow(row.id, {
                           shipGroupId: e.target.value ? Number(e.target.value) : null,
@@ -464,8 +467,16 @@ export function CdCalculatorClient({ initialPreset }: { initialPreset?: string |
                       className="mt-1 h-8 w-full rounded border border-zinc-800 bg-zinc-950 px-2 text-xs text-zinc-200"
                     >
                       <option value="">自訂（預設裝填 130）</option>
+                      {row.shipGroupId !== null &&
+                        item.detail &&
+                        !backlineShips.some((s) => s.groupId === row.shipGroupId) && (
+                          <option value={String(row.shipGroupId)}>
+                            {item.detail.name} (
+                            {HULL_TYPE_FALLBACK_MAP[item.detail.hullType]?.shortCode})
+                          </option>
+                        )}
                       {backlineShips.map((s) => (
-                        <option key={s.groupId} value={s.groupId}>
+                        <option key={s.groupId} value={String(s.groupId)}>
                           {s.name} ({HULL_TYPE_FALLBACK_MAP[s.hullType]?.shortCode})
                         </option>
                       ))}
@@ -507,7 +518,7 @@ export function CdCalculatorClient({ initialPreset }: { initialPreset?: string |
                     >
                       {INTIMACY_PRESETS.map((p) => (
                         <option key={p.key} value={p.key}>
-                          {p.label.split(" ")[0]}
+                          {p.label.replace(/\s*\([^)]*\)$/, "")}
                         </option>
                       ))}
                     </select>
@@ -582,7 +593,8 @@ export function CdCalculatorClient({ initialPreset }: { initialPreset?: string |
                         className="flex items-center gap-1.5"
                       >
                         <select
-                          value={slot.equipGroupId ?? ""}
+                          key={`equip-select-${row.id}-${sIdx}-${list.length}`}
+                          value={slot.equipGroupId !== null ? String(slot.equipGroupId) : ""}
                           onChange={(e) => {
                             const selected = list.find(
                               (eq) => eq.groupId === Number(e.target.value),
@@ -599,8 +611,14 @@ export function CdCalculatorClient({ initialPreset }: { initialPreset?: string |
                           className="h-8 min-w-0 flex-1 rounded border border-zinc-800 bg-zinc-950 px-2 text-[11px] text-zinc-200"
                         >
                           <option value="">自訂基準射速</option>
+                          {slot.equipGroupId !== null &&
+                            !list.some((eq) => eq.groupId === slot.equipGroupId) && (
+                              <option value={String(slot.equipGroupId)}>
+                                {slot.name} ({slot.baseReloadSec}s)
+                              </option>
+                            )}
                           {list.map((eq) => (
-                            <option key={eq.groupId} value={eq.groupId}>
+                            <option key={eq.groupId} value={String(eq.groupId)}>
                               {eq.name} ({eq.baseReloadSec}s)
                             </option>
                           ))}
@@ -618,7 +636,7 @@ export function CdCalculatorClient({ initialPreset }: { initialPreset?: string |
                             };
                             updateRow(row.id, { slotEquips: nextSlots });
                           }}
-                          className="h-8 w-16 font-mono text-[11px]"
+                          className="h-8 w-20 font-mono text-[11px]"
                           title="基準射速 (秒)"
                         />
 

@@ -207,7 +207,7 @@ export function CompareEhpClient({ allShips, initialRankings }: Props) {
                         : "border-zinc-800 bg-zinc-950/60 text-zinc-400 hover:border-zinc-600"
                     }`}
                   >
-                    {p.label.split(" ")[0]}
+                    {p.label.replace(/\s*\([^)]*\)$/, "")}
                   </button>
                 ))}
               </div>
