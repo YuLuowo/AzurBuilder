@@ -1,0 +1,9 @@
+{
+  "extends": "@azurbuilder/config-typescript/nestjs.json",
+  "compilerOptions": {
+    "outDir": "./dist",
+    "rootDir": "./src",
+    "noEmit": true
+  },
+  "include": ["src"]
+}

@@ -1,0 +1,76 @@
+name: Sync TW Data & Images (Weekly)
+
+on:
+  workflow_dispatch:
+    inputs:
+      pipeline:
+        description: "Pipeline to run (all, ships, equipments, images)"
+        type: choice
+        default: all
+        options:
+          - all
+          - ships
+          - equipments
+          - images
+      dry_run:
+        description: "Dry run without writing to Neon DB or Cloudflare R2"
+        type: boolean
+        default: false
+      force:
+        description: "Bypass Safety Guard and force update"
+        type: boolean
+        default: false
+  schedule:
+    # 每週五台灣時間 08:00 (UTC 00:00，台服週四維護更新後)
+    - cron: "0 0 * * 5"
+
+permissions:
+  contents: read
+
+jobs:
+  sync-tw-data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DIRECT_URL: ${{ secrets.DIRECT_URL }}
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+      R2_KEY_PREFIX: ${{ secrets.R2_KEY_PREFIX }}
+      CDN_BASE_URL: ${{ secrets.CDN_BASE_URL }}
+      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.3.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build shared packages
+        run: pnpm turbo build --filter=@azurbuilder/sync^...
+
+      - name: Run TW sync pipeline
+        run: |
+          FLAGS=""
+          if [ "${{ inputs.dry_run }}" = "true" ]; then FLAGS="$FLAGS --dry-run"; fi
+          if [ "${{ inputs.force }}" = "true" ]; then FLAGS="$FLAGS --force"; fi
+
+          TARGET="${{ inputs.pipeline }}"
+          if [ -z "$TARGET" ] || [ "$TARGET" = "all" ]; then
+            pnpm --filter @azurbuilder/sync run sync -- all $FLAGS
+          else
+            pnpm --filter @azurbuilder/sync run sync -- "$TARGET" $FLAGS
+          fi

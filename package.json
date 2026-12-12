@@ -1,0 +1,29 @@
+{
+  "name": "azurbuilder",
+  "private": true,
+  "packageManager": "pnpm@11.3.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "format": "biome format --write .",
+    "check-types": "turbo run check-types",
+    "test": "turbo run test",
+    "db:generate": "pnpm --filter @azurbuilder/db run db:generate",
+    "db:migrate": "pnpm --filter @azurbuilder/db run db:migrate",
+    "db:push": "pnpm --filter @azurbuilder/db run db:push",
+    "db:studio": "pnpm --filter @azurbuilder/db run db:studio",
+    "sync": "pnpm --filter @azurbuilder/sync run sync",
+    "sync:ships": "pnpm --filter @azurbuilder/sync run sync:ships",
+    "sync:images": "pnpm --filter @azurbuilder/sync run sync:images"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^1.9.4",
+    "turbo": "^2.5.0",
+    "typescript": "^5.8.3"
+  }
+}

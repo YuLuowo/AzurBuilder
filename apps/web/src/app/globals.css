@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --background: #09090b;
+  --foreground: #fafafa;
+  --card: #111114;
+  --card-foreground: #fafafa;
+  --muted: #18181b;
+  --muted-foreground: #a1a1aa;
+  --border: #27272a;
+  --ring: #d4a853;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: "Inter", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 碧藍航線官方 / Wiki 風格 UR（海上傳奇）彩皮虹彩配色 */
+.ur-frame {
+  border: 1.5px solid transparent;
+  background: linear-gradient(#121216, #121216) padding-box,
+    linear-gradient(135deg, #67e8f9 0%, #a5b4fc 28%, #f0abfc 56%, #fda4af 78%, #fde68a 100%)
+    border-box;
+  box-shadow: 0 0 12px -4px rgba(192, 132, 252, 0.35);
+}
+
+.ur-text {
+  background: linear-gradient(90deg, #67e8f9 0%, #c4b5fd 35%, #f9a8d4 70%, #fde68a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.ur-badge {
+  border: 1px solid transparent;
+  background: linear-gradient(#15151c, #15151c) padding-box,
+    linear-gradient(120deg, #67e8f9, #c084fc, #f472b6, #fde047) border-box;
+}
+
+/* 細緻捲軸 */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #27272a;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3f3f46;
+}

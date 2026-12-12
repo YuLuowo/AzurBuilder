@@ -1,0 +1,31 @@
+# AzurBuilder — 碧藍航線台服（TW）資料庫與輔助工具平台
+
+> AzurBuilder（https://azurbuilder.com）是專為《碧藍航線》台服（繁體中文伺服器）建置的現代化遊戲資料庫與輔助工具平台。所有角色名稱、裝備數值、武器射速、特殊兵裝、技能描述與語音台詞均直接解析自台服最新客戶端資料，並每週定期自動同步。
+
+## 核心頁面與工具
+- 首頁與版本總覽: https://azurbuilder.com/
+- 台服艦船圖鑑（多維度篩選）: https://azurbuilder.com/ships
+- 艦船詳情頁（Lv.1–125 面板計算、突破效率、Lv.1–10 技能、換裝立繪、台服語音）: https://azurbuilder.com/ships/{groupId}
+- 台服裝備圖鑑（+0~+13 屬性、傷害與基準射速）: https://azurbuilder.com/equipments
+- 裝備詳情頁: https://azurbuilder.com/equipments/{groupId}
+- 特殊兵裝（專武）圖鑑: https://azurbuilder.com/spweapons
+- 艦隊配隊與短網址分享器（自動過濾合法裝備與專屬兵裝）: https://azurbuilder.com/builder
+- 艦隊永久分享頁: https://azurbuilder.com/builder/s/{slug}
+- 主炮 / 空襲 CD 調速時間軸計算機（支援海倫娜 20s / 16s 雷達軸）: https://azurbuilder.com/tools/cd
+- 艦隊科技 Lv.120 屬性反查與進度追蹤器: https://azurbuilder.com/tools/tech
+- Sitemap: https://azurbuilder.com/sitemap.xml
+
+## 公開 REST API（OpenAPI / Swagger）
+- Swagger 互動文件: https://api.azurbuilder.com/docs
+- 服務健康與台服最新版本: https://api.azurbuilder.com/api/v1/health
+- 首頁即時統計: https://api.azurbuilder.com/api/v1/meta/stats
+- 台服常數對照表: https://api.azurbuilder.com/api/v1/meta/enums
+- 艦船列表 / 詳情 / 艦隊科技總表: `/api/v1/ships`, `/api/v1/ships/{groupId}`, `/api/v1/ships/tech`
+- 裝備列表 / 詳情 / 特殊兵裝: `/api/v1/equipments`, `/api/v1/equipments/{groupId}`, `/api/v1/spweapons`
+- 配隊短網址建立與查詢: `POST /api/v1/fleets`, `GET /api/v1/fleets/{slug}`
+- 換裝語音台詞: `/api/v1/skins/{skinId}/voices`
+
+## 官方公式說明
+- 艦船面板公式：`stat = floor((base + growth * (level - 1) / 1000 + growthExtra * max(0, level - 100) / 1000 + strengthen) * intimacyMultiplier)`
+- 武器冷卻公式：`CD = baseReloadSec * sqrt(200 / (reload * (1 + buff%) + 100)) * (1 - cdReduction%)`
+- 航母空襲公式：`CD = (weightedPlaneBaseReload * 2.2) * sqrt(200 / (reload * (1 + buff%) + 100)) * (1 - cdReduction%) + 0.1`

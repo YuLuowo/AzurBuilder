@@ -1,0 +1,9 @@
+node_modules
+.git
+.next
+.turbo
+.cache
+dist
+.env
+.env.*
+!.env.example

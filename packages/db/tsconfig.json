@@ -1,0 +1,7 @@
+{
+  "extends": "@azurbuilder/config-typescript/base.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": ["src", "drizzle.config.ts"]
+}
