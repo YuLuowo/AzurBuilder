@@ -202,6 +202,7 @@ export const equipmentQuerySchema = z.object({
   types: z.string().trim().optional(),
   rarity: z.coerce.number().int().min(1).max(6).optional(),
   nationality: z.coerce.number().int().optional(),
+  hullType: z.coerce.number().int().optional(),
   sort: z.enum(["rarity", "name", "reload", "groupId"]).default("rarity"),
   order: z.enum(["asc", "desc"]).default("desc"),
   page: z.coerce.number().int().min(1).default(1),

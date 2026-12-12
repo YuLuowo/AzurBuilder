@@ -106,6 +106,7 @@ export const NATIONALITY_FALLBACK_MAP: Record<number, EnumMeta> = {
   9: { code: 9, nameTw: "維希教廷", shortCode: "MNF" },
   10: { code: 10, nameTw: "鳶尾教國", shortCode: "IRIS" },
   11: { code: 11, nameTw: "鬱金王國", shortCode: "NL" },
+  12: { code: 12, nameTw: "晶環聯盟", shortCode: "CR" },
   96: { code: 96, nameTw: "颶風", shortCode: "MOT" },
   97: { code: 97, nameTw: "META", shortCode: "META" },
   98: { code: 98, nameTw: "布里", shortCode: "UNIV" },

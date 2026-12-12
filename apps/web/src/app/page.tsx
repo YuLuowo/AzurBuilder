@@ -20,6 +20,8 @@ const QUICK_FACTIONS = [
   { code: 7, name: "北方聯合" },
   { code: 8, name: "自由鳶尾" },
   { code: 9, name: "維希教廷" },
+  { code: 11, name: "鬱金王國" },
+  { code: 12, name: "晶環聯盟" },
   { code: 97, name: "META" },
 ];
 

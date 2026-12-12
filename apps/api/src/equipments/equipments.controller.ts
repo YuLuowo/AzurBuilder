@@ -32,6 +32,12 @@ export class EquipmentsController {
   @ApiQuery({ name: "types", required: false, description: "多裝備類型代碼（逗號分隔，例 7,8,9）" })
   @ApiQuery({ name: "rarity", required: false, type: Number, description: "稀有度（2~6）" })
   @ApiQuery({ name: "nationality", required: false, type: Number, description: "陣營代碼" })
+  @ApiQuery({
+    name: "hullType",
+    required: false,
+    type: Number,
+    description: "艦種代碼（自動依 ship_type_forbidden 排除該艦種不可裝備之裝備）",
+  })
   @ApiQuery({ name: "sort", required: false, enum: ["rarity", "name", "reload", "groupId"] })
   @ApiQuery({ name: "order", required: false, enum: ["asc", "desc"] })
   @ApiQuery({ name: "page", required: false, type: Number })

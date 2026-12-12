@@ -182,6 +182,7 @@ export function FleetBuilderClient({
     slotIdx: number;
     equipSlotIdx: number;
     allowedTypes: number[];
+    hullType?: number;
   } | null>(null);
   const [equipSearch, setEquipSearch] = useState("");
   const [equipCandidates, setEquipCandidates] = useState<EquipmentListItem[]>([]);
@@ -296,6 +297,9 @@ export function FleetBuilderClient({
       if (equipSearch.trim()) params.set("q", equipSearch.trim());
       if (equipPickerTarget.allowedTypes.length > 0) {
         params.set("types", equipPickerTarget.allowedTypes.join(","));
+      }
+      if (equipPickerTarget.hullType !== undefined) {
+        params.set("hullType", String(equipPickerTarget.hullType));
       }
       const res = await fetchEquipments(params);
       setEquipCandidates(res?.items ?? []);
@@ -889,6 +893,7 @@ export function FleetBuilderClient({
                                   slotIdx,
                                   equipSlotIdx: eqSlotIdx,
                                   allowedTypes,
+                                  hullType: detail?.hullType,
                                 });
                               }}
                               className="group relative flex aspect-square flex-col items-center justify-center overflow-hidden rounded border border-zinc-800 bg-zinc-900/60 p-0.5 text-[9px] text-zinc-500 transition-colors hover:border-zinc-500 disabled:cursor-default"

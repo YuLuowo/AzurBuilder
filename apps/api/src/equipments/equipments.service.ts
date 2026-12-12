@@ -20,6 +20,7 @@ import {
   ships,
   skills,
   spweapons,
+  sql,
 } from "@azurbuilder/db";
 import { Injectable, NotFoundException, ServiceUnavailableException } from "@nestjs/common";
 import { Inject } from "@nestjs/common";
@@ -55,6 +56,11 @@ export class EquipmentsService {
     }
     if (query.nationality !== undefined) {
       conditions.push(eq(equipments.nationality, query.nationality));
+    }
+    if (query.hullType !== undefined) {
+      conditions.push(
+        sql`NOT (${equipments.shipTypeForbidden} @> jsonb_build_array(${query.hullType}::int))`,
+      );
     }
 
     const whereClause = conditions.length > 0 ? and(...conditions) : undefined;

@@ -83,6 +83,7 @@ export default async function ShipDetailPage(props: {
       fetchEquipments(
         new URLSearchParams({
           types: typesKey,
+          hullType: String(ship.hullType),
           sort: "rarity",
           order: "desc",
           pageSize: "4",
