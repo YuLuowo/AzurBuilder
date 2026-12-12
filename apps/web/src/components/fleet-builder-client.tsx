@@ -30,7 +30,7 @@ import {
   calculateShipStats,
   getNationalityName,
 } from "@azurbuilder/core";
-import { Check, Copy, Link2, Plus, Search, Share2, Trash2, X } from "lucide-react";
+import { Check, Copy, Link2, Plus, Search, Share2, Timer, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
@@ -438,6 +438,70 @@ export function FleetBuilderClient({
     return Object.values(HULL_TYPE_FALLBACK_MAP).filter((h) => h.teamType === teamType);
   }, [shipPickerTarget]);
 
+  const cdPresetHref = useMemo(() => {
+    const mainSlots = payload.main.filter((s): s is FleetSlotConfig => s !== null);
+    if (mainSlots.length === 0) return null;
+
+    const presetRows = mainSlots.map((slot, idx) => {
+      const detail = shipDetails[slot.groupId];
+      const maxVariant = detail?.variants[detail.variants.length - 1];
+      const isCarrier = detail ? detail.hullType === 6 || detail.hullType === 7 : true;
+      const mode: "airstrike" | "gun" = isCarrier ? "airstrike" : "gun";
+
+      if (mode === "gun") {
+        const eqId = slot.equips[0] ?? null;
+        const eq = eqId ? equipCache[eqId] : undefined;
+        return {
+          id: `fleet-${idx + 1}`,
+          mode,
+          shipGroupId: slot.groupId,
+          level: slot.level,
+          intimacy: slot.intimacy,
+          slotEquips: [
+            {
+              equipGroupId: eqId,
+              baseReloadSec: eq?.baseReloadSec && eq.baseReloadSec > 0 ? eq.baseReloadSec : 22,
+              count: 1,
+              name: eq?.name ?? "主炮（預設 22s）",
+            },
+          ],
+        };
+      }
+
+      const planeSlots = [0, 1, 2].map((sIdx) => {
+        const eqId = slot.equips[sIdx] ?? null;
+        const eq = eqId ? equipCache[eqId] : undefined;
+        const baseCount = maxVariant?.equipSlots[sIdx]?.baseCount ?? 3;
+        return {
+          equipGroupId: eqId,
+          baseReloadSec: eq?.baseReloadSec && eq.baseReloadSec > 0 ? eq.baseReloadSec : 11.2,
+          count: Math.max(1, baseCount),
+          name: eq?.name ?? `艦載機槽 ${sIdx + 1}`,
+        };
+      });
+
+      return {
+        id: `fleet-${idx + 1}`,
+        mode,
+        shipGroupId: slot.groupId,
+        level: slot.level,
+        intimacy: slot.intimacy,
+        slotEquips: planeSlots,
+      };
+    });
+
+    try {
+      const json = JSON.stringify(presetRows);
+      const bytes = new TextEncoder().encode(json);
+      let bin = "";
+      for (const b of bytes) bin += String.fromCharCode(b);
+      const encoded = btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      return `/tools/cd?preset=${encoded}`;
+    } catch {
+      return "/tools/cd";
+    }
+  }, [payload.main, shipDetails, equipCache]);
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -457,6 +521,14 @@ export function FleetBuilderClient({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {cdPresetHref ? (
+            <Button asChild variant="outline" size="sm">
+              <Link href={cdPresetHref}>
+                <Timer className="h-3.5 w-3.5 text-amber-300" />
+                帶入 CD 調速
+              </Link>
+            </Button>
+          ) : null}
           {readOnly && initialShare ? (
             <Button asChild size="sm">
               <Link

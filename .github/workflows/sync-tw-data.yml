@@ -4,13 +4,14 @@ on:
   workflow_dispatch:
     inputs:
       pipeline:
-        description: "Pipeline to run (all, ships, equipments, images)"
+        description: "Pipeline to run (all, ships, equipments, chapters, images)"
         type: choice
         default: all
         options:
           - all
           - ships
           - equipments
+          - chapters
           - images
       dry_run:
         description: "Dry run without writing to Neon DB or Cloudflare R2"

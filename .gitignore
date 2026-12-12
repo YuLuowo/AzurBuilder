@@ -19,6 +19,10 @@ out/
 tmp/
 *.log
 
+# Local AI agent rules (keep private, never push to public repo)
+.agents/
+.agent/
+
 # OS
 .DS_Store
 Thumbs.db

@@ -9,10 +9,15 @@
 - 台服裝備圖鑑（+0~+13 屬性、傷害與基準射速）: https://azurbuilder.com/equipments
 - 裝備詳情頁: https://azurbuilder.com/equipments/{groupId}
 - 特殊兵裝（專武）圖鑑: https://azurbuilder.com/spweapons
-- 艦隊配隊與短網址分享器（自動過濾合法裝備與專屬兵裝）: https://azurbuilder.com/builder
+- 換裝立繪畫廊與台詞全文搜尋（Live2D / 動態 / 誓約 / 聽台詞找老婆）: https://azurbuilder.com/skins
+- 關卡掉落表（主線 1-1~15-4、困難與活動打撈、鎖油與制空需求）: https://azurbuilder.com/chapters
+- 道具與裝備設計圖圖鑑: https://azurbuilder.com/items
+- 艦隊配隊與短網址分享器（自動過濾合法裝備與專屬兵裝，支援一鍵帶入 CD 調速）: https://azurbuilder.com/builder
 - 艦隊永久分享頁: https://azurbuilder.com/builder/s/{slug}
 - 主炮 / 空襲 CD 調速時間軸計算機（支援海倫娜 20s / 16s 雷達軸）: https://azurbuilder.com/tools/cd
+- 艦船並排比較器與有效耐久（eHP）排行榜: https://azurbuilder.com/tools/compare
 - 艦隊科技 Lv.120 屬性反查與進度追蹤器: https://azurbuilder.com/tools/tech
+- Azurdle 每日猜艦娘遊戲: https://azurbuilder.com/games/azurdle
 - Sitemap: https://azurbuilder.com/sitemap.xml
 
 ## 公開 REST API（OpenAPI / Swagger）
@@ -20,10 +25,11 @@
 - 服務健康與台服最新版本: https://api.azurbuilder.com/api/v1/health
 - 首頁即時統計: https://api.azurbuilder.com/api/v1/meta/stats
 - 台服常數對照表: https://api.azurbuilder.com/api/v1/meta/enums
-- 艦船列表 / 詳情 / 艦隊科技總表: `/api/v1/ships`, `/api/v1/ships/{groupId}`, `/api/v1/ships/tech`
+- 艦船列表 / 輕量總索引 / 屬性與 eHP 排行 / 詳情 / 艦隊科技總表: `/api/v1/ships`, `/api/v1/ships/index`, `/api/v1/ships/rankings`, `/api/v1/ships/{groupId}`, `/api/v1/ships/tech`
 - 裝備列表 / 詳情 / 特殊兵裝: `/api/v1/equipments`, `/api/v1/equipments/{groupId}`, `/api/v1/spweapons`
+- 關卡掉落表與道具圖鑑: `/api/v1/chapters`, `/api/v1/items`
 - 配隊短網址建立與查詢: `POST /api/v1/fleets`, `GET /api/v1/fleets/{slug}`
-- 換裝語音台詞: `/api/v1/skins/{skinId}/voices`
+- 換裝立繪畫廊 / 台詞全文搜尋 / 換裝語音: `/api/v1/skins`, `/api/v1/skins/voices/search`, `/api/v1/skins/{skinId}/voices`
 
 ## 官方公式說明
 - 艦船面板公式：`stat = floor((base + growth * (level - 1) / 1000 + growthExtra * max(0, level - 100) / 1000 + strengthen) * intimacyMultiplier)`

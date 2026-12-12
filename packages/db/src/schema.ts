@@ -266,3 +266,53 @@ export const fleetShares = pgTable("fleet_shares", {
   viewCount: integer("view_count").notNull().default(0),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+export const items = pgTable(
+  "items",
+  {
+    itemId: integer("item_id").primaryKey(),
+    name: text("name").notNull(),
+    desc: text("desc"),
+    type: integer("type").notNull().default(0),
+    rarity: integer("rarity").notNull().default(1),
+    iconKey: text("icon_key").notNull().default(""),
+    iconPath: text("icon_path"),
+    usage: text("usage"),
+    isVirtual: boolean("is_virtual").notNull().default(false),
+    searchText: text("search_text").notNull().default(""),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("items_type_idx").on(table.type), index("items_rarity_idx").on(table.rarity)],
+);
+
+export const chapters = pgTable(
+  "chapters",
+  {
+    chapterId: integer("chapter_id").primaryKey(),
+    chapterCode: text("chapter_code").notNull(),
+    name: text("name").notNull(),
+    profiles: text("profiles"),
+    mapId: integer("map_id").notNull(),
+    actId: integer("act_id").notNull().default(0),
+    category: text("category").notNull(),
+    unlockLevel: integer("unlock_level").notNull().default(1),
+    entryOil: integer("entry_oil").notNull().default(10),
+    oilLimitMob: integer("oil_limit_mob").notNull().default(0),
+    oilLimitBoss: integer("oil_limit_boss").notNull().default(0),
+    oilLimitSub: integer("oil_limit_sub").notNull().default(0),
+    airDominance: integer("air_dominance").notNull().default(0),
+    bestAirDominance: integer("best_air_dominance").notNull().default(0),
+    bossLevel: integer("boss_level").notNull().default(0),
+    mobLevelMin: integer("mob_level_min").notNull().default(0),
+    mobLevelMax: integer("mob_level_max").notNull().default(0),
+    bossExp: integer("boss_exp").notNull().default(0),
+    dropShipGroupIds: integer("drop_ship_group_ids").array().notNull().default([]),
+    dropItemIds: integer("drop_item_ids").array().notNull().default([]),
+    searchText: text("search_text").notNull().default(""),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("chapters_category_idx").on(table.category),
+    index("chapters_map_id_idx").on(table.mapId),
+  ],
+);

@@ -139,7 +139,16 @@ export default async function HomePage() {
               <Link href="/equipments">裝備圖鑑</Link>
             </Button>
             <Button asChild variant="outline" size="sm">
-              <Link href="/tools/cd">CD 調速計算</Link>
+              <Link href="/chapters">關卡掉落表</Link>
+            </Button>
+            <Button asChild variant="outline" size="sm">
+              <Link href="/skins">換裝與台詞搜尋</Link>
+            </Button>
+            <Button asChild variant="outline" size="sm">
+              <Link href="/tools/compare">艦船比較 / eHP</Link>
+            </Button>
+            <Button asChild variant="outline" size="sm">
+              <Link href="/games/azurdle">每日猜艦娘</Link>
             </Button>
             <Button asChild variant="ghost" size="sm">
               <a href={`${API_BASE_URL}/docs`} target="_blank" rel="noreferrer">
@@ -309,16 +318,16 @@ export default async function HomePage() {
                 body: `目前已收錄 ${counts.ships} 艘艦船、${counts.equipments} 件裝備、${counts.skins} 套換裝與 ${counts.spweapons} 件特殊兵裝。`,
               },
               {
-                date: "站務公告",
+                date: "新功能上線",
                 tag: "新功能",
-                title: "艦隊配隊分享器與 CD 調速時間軸開放使用",
-                body: "支援依艦船槽位自動過濾合法裝備與專屬／通用特殊兵裝，並可一鍵產生短網址貼至 Discord 分享。",
+                title: "主線／活動關卡掉落表、道具圖鑑與換裝畫廊全面上線",
+                body: `完整串接 ${counts.chapters ?? 1164} 個關卡（含鎖油與制空）與 ${counts.items ?? 3838} 項道具設計圖，並新增 Live2D 畫廊與「聽台詞找老婆」台詞全文搜尋。`,
               },
               {
-                date: "預告",
-                tag: "籌備中",
-                title: "主線關卡掉落表與道具圖鑑（Item）準備中",
-                body: "後續將串接台服關卡掉落與道具素材圖示，方便指揮官查詢打撈船與金圖／紫圖產出地圖。",
+                date: "工具擴充",
+                tag: "新功能",
+                title: "艦船並排比較器、eHP 排行、配隊一鍵調速與 Azurdle 猜艦娘",
+                body: "艦船詳情頁已整合專屬兵裝、推薦裝備與打撈關卡；配隊器支援一鍵帶入 CD 調速時間軸，每日猜艦娘同步開放挑戰。",
               },
             ].map((notice) => (
               <div key={notice.title} className="p-4">

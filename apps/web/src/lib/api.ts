@@ -1,13 +1,18 @@
 import {
+  type ChapterDto,
   type CreateFleetShareInput,
   type EquipmentDetailDto,
   type EquipmentListItem,
   type FleetShareDto,
   type FleetTechInfo,
+  type ItemDto,
   type PaginatedResponse,
   type ShipDetailDto,
   type ShipListItem,
+  type ShipRankingItem,
+  type SkinGalleryItem,
   type SpweaponDto,
+  type VoiceSearchHit,
   buildCdnUrl,
 } from "@azurbuilder/core";
 
@@ -58,6 +63,8 @@ export interface MetaStatsResponse {
     retrofits: number;
     equipments: number;
     spweapons: number;
+    chapters?: number;
+    items?: number;
   };
   featuredShips: ShipListItem[];
 }
@@ -215,6 +222,85 @@ export async function fetchFleetShare(slug: string): Promise<FleetShareDto | nul
     });
     if (!res.ok) return null;
     return (await res.json()) as FleetShareDto;
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchChapters(
+  params: URLSearchParams,
+): Promise<PaginatedResponse<ChapterDto> | null> {
+  try {
+    const qs = params.toString();
+    const res = await fetch(`${API_BASE_URL}/api/v1/chapters${qs ? `?${qs}` : ""}`, fetchOpts(300));
+    if (!res.ok) return null;
+    return (await res.json()) as PaginatedResponse<ChapterDto>;
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchItems(
+  params: URLSearchParams,
+): Promise<PaginatedResponse<ItemDto> | null> {
+  try {
+    const qs = params.toString();
+    const res = await fetch(`${API_BASE_URL}/api/v1/items${qs ? `?${qs}` : ""}`, fetchOpts(300));
+    if (!res.ok) return null;
+    return (await res.json()) as PaginatedResponse<ItemDto>;
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchAllShipsCompact(): Promise<ShipListItem[]> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/v1/ships/index`, fetchOpts(3600));
+    if (!res.ok) return [];
+    return (await res.json()) as ShipListItem[];
+  } catch {
+    return [];
+  }
+}
+
+export async function fetchShipRankings(params: URLSearchParams): Promise<ShipRankingItem[]> {
+  try {
+    const qs = params.toString();
+    const res = await fetch(
+      `${API_BASE_URL}/api/v1/ships/rankings${qs ? `?${qs}` : ""}`,
+      fetchOpts(300),
+    );
+    if (!res.ok) return [];
+    return (await res.json()) as ShipRankingItem[];
+  } catch {
+    return [];
+  }
+}
+
+export async function fetchSkinsGallery(
+  params: URLSearchParams,
+): Promise<PaginatedResponse<SkinGalleryItem> | null> {
+  try {
+    const qs = params.toString();
+    const res = await fetch(`${API_BASE_URL}/api/v1/skins${qs ? `?${qs}` : ""}`, fetchOpts(300));
+    if (!res.ok) return null;
+    return (await res.json()) as PaginatedResponse<SkinGalleryItem>;
+  } catch {
+    return null;
+  }
+}
+
+export async function searchSkinVoices(
+  params: URLSearchParams,
+): Promise<PaginatedResponse<VoiceSearchHit> | null> {
+  try {
+    const qs = params.toString();
+    const res = await fetch(
+      `${API_BASE_URL}/api/v1/skins/voices/search${qs ? `?${qs}` : ""}`,
+      fetchOpts(300),
+    );
+    if (!res.ok) return null;
+    return (await res.json()) as PaginatedResponse<VoiceSearchHit>;
   } catch {
     return null;
   }

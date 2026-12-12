@@ -56,8 +56,56 @@ const DEFAULT_ROW: CdRowConfig = {
 
 const ROW_COLORS = ["#f59e0b", "#38bdf8", "#a855f7"];
 
-export function CdCalculatorClient() {
-  const [rows, setRows] = useState<CdRowConfig[]>([DEFAULT_ROW]);
+function decodeCdPreset(encoded: string | null | undefined): CdRowConfig[] | null {
+  if (!encoded) return null;
+  try {
+    const base64 = encoded.replace(/-/g, "+").replace(/_/g, "/");
+    const bin = atob(base64);
+    const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+    const parsed = JSON.parse(new TextDecoder().decode(bytes)) as Array<{
+      id?: string;
+      mode?: "airstrike" | "gun";
+      shipGroupId?: number | null;
+      level?: number;
+      intimacy?: string;
+      slotEquips?: Array<{
+        equipGroupId?: number | null;
+        baseReloadSec?: number;
+        count?: number;
+        name?: string;
+      }>;
+    }>;
+    if (!Array.isArray(parsed) || parsed.length === 0) return null;
+    return parsed.slice(0, 3).map((item, idx) => ({
+      id: item.id || `preset-${idx + 1}`,
+      mode: item.mode === "gun" ? "gun" : "airstrike",
+      shipGroupId: typeof item.shipGroupId === "number" ? item.shipGroupId : null,
+      level: typeof item.level === "number" ? Math.max(1, Math.min(125, item.level)) : 125,
+      intimacy: typeof item.intimacy === "string" ? item.intimacy : "love",
+      techReloadBonus: 20,
+      reloadBuffPct: 0,
+      cdReductionPct: 0,
+      firstStrikeReductionPct: 0,
+      slotEquips:
+        Array.isArray(item.slotEquips) && item.slotEquips.length > 0
+          ? item.slotEquips.map((s, sIdx) => ({
+              equipGroupId: typeof s.equipGroupId === "number" ? s.equipGroupId : null,
+              baseReloadSec:
+                typeof s.baseReloadSec === "number" && s.baseReloadSec > 0 ? s.baseReloadSec : 11.2,
+              count: typeof s.count === "number" && s.count > 0 ? s.count : 1,
+              name: typeof s.name === "string" && s.name ? s.name : `武器槽 ${sIdx + 1}`,
+            }))
+          : DEFAULT_ROW.slotEquips,
+    }));
+  } catch {
+    return null;
+  }
+}
+
+export function CdCalculatorClient({ initialPreset }: { initialPreset?: string | null }) {
+  const [rows, setRows] = useState<CdRowConfig[]>(
+    () => decodeCdPreset(initialPreset) ?? [DEFAULT_ROW],
+  );
   const [helenaSgRadar, setHelenaSgRadar] = useState(false);
 
   const [backlineShips, setBacklineShips] = useState<ShipListItem[]>([]);

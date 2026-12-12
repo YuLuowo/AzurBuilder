@@ -7,12 +7,17 @@ import { usePathname } from "next/navigation";
 
 const NAV_ITEMS = [
   { href: "/", label: "首頁" },
-  { href: "/ships", label: "艦船圖鑑" },
-  { href: "/equipments", label: "裝備圖鑑" },
-  { href: "/spweapons", label: "特殊兵裝" },
-  { href: "/builder", label: "艦隊配隊" },
+  { href: "/ships", label: "艦船" },
+  { href: "/equipments", label: "裝備" },
+  { href: "/spweapons", label: "兵裝" },
+  { href: "/skins", label: "換裝" },
+  { href: "/chapters", label: "關卡掉落" },
+  { href: "/items", label: "道具" },
+  { href: "/builder", label: "配隊" },
   { href: "/tools/cd", label: "CD 調速" },
+  { href: "/tools/compare", label: "比較排行" },
   { href: "/tools/tech", label: "艦隊科技" },
+  { href: "/games/azurdle", label: "猜艦娘" },
 ];
 
 export function SiteHeader() {
@@ -37,7 +42,7 @@ export function SiteHeader() {
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "shrink-0 rounded-md px-2.5 py-1.5 text-[13px] font-medium transition-colors",
+                    "shrink-0 rounded-md px-2 py-1.5 text-[13px] font-medium transition-colors",
                     active
                       ? "bg-zinc-900 text-zinc-100"
                       : "text-zinc-400 hover:bg-zinc-900/60 hover:text-zinc-200",

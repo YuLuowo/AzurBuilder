@@ -12,10 +12,14 @@ import {
   ARMOR_TYPE_MAP,
   ATTR_KEYS,
   ATTR_LABELS_TW,
+  type ChapterDto,
+  EQUIP_TYPE_FALLBACK_MAP,
+  type EquipmentListItem,
   HULL_TYPE_FALLBACK_MAP,
   INTIMACY_PRESETS,
   RARITY_MAP,
   type ShipDetailDto,
+  type SpweaponDto,
   calculateShipStats,
   formatSkillDescription,
   getNationalityName,
@@ -26,9 +30,17 @@ import { useMemo, useState } from "react";
 
 interface Props {
   ship: ShipDetailDto;
+  uniqueSpweapon?: SpweaponDto | null;
+  dropChapters?: ChapterDto[];
+  recommendedBySlot?: Record<number, EquipmentListItem[]>;
 }
 
-export function ShipDetailClient({ ship }: Props) {
+export function ShipDetailClient({
+  ship,
+  uniqueSpweapon = null,
+  dropChapters = [],
+  recommendedBySlot = {},
+}: Props) {
   const [selectedVariantIdx, setSelectedVariantIdx] = useState(
     Math.max(0, ship.variants.length - 1),
   );
@@ -138,6 +150,31 @@ export function ShipDetailClient({ ship }: Props) {
           </div>
         ) : null}
       </div>
+
+      {/* Droppable Chapters Quick Banner */}
+      {dropChapters.length > 0 ? (
+        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-zinc-800/80 bg-zinc-900/40 px-4 py-2.5 text-xs">
+          <span className="font-medium text-zinc-400">可打撈關卡</span>
+          {dropChapters.slice(0, 10).map((ch) => (
+            <Link
+              key={ch.chapterId}
+              href={`/chapters?q=${encodeURIComponent(ch.chapterCode)}&category=${ch.category}`}
+              className="rounded border border-zinc-700/80 bg-zinc-950/70 px-2 py-0.5 font-mono text-[11px] text-zinc-200 transition-colors hover:border-zinc-500 hover:text-white"
+            >
+              {ch.chapterCode}
+              {ch.category === "hard" ? " 困難" : ch.category === "event" ? " 活動" : ""}
+            </Link>
+          ))}
+          {dropChapters.length > 10 ? (
+            <Link
+              href={`/chapters?shipGroupId=${ship.groupId}`}
+              className="text-[11px] text-sky-400 hover:underline"
+            >
+              查看全部 {dropChapters.length} 個關卡 →
+            </Link>
+          ) : null}
+        </div>
+      ) : null}
 
       {/* Main Split: Painting Left + Tabbed Reference Right */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -374,29 +411,133 @@ export function ShipDetailClient({ ship }: Props) {
                 </CardContent>
               </Card>
 
+              {/* Dedicated Unique Augment Module */}
+              {uniqueSpweapon ? (
+                <Card className="border-amber-500/30 bg-amber-950/10">
+                  <CardHeader className="pb-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <CardTitle className="flex items-center gap-2 text-sm text-amber-200">
+                        專屬特殊兵裝：{uniqueSpweapon.name}
+                      </CardTitle>
+                      <Link
+                        href={`/spweapons?q=${encodeURIComponent(uniqueSpweapon.name)}`}
+                        className="text-xs text-sky-400 hover:underline"
+                      >
+                        在兵裝圖鑑查看 →
+                      </Link>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="space-y-2 text-xs">
+                    <div className="flex flex-wrap gap-2">
+                      {uniqueSpweapon.attr1 && uniqueSpweapon.val1 > 0 ? (
+                        <Badge variant="secondary">
+                          {ATTR_LABELS_TW[uniqueSpweapon.attr1 as keyof typeof ATTR_LABELS_TW] ??
+                            uniqueSpweapon.attr1}{" "}
+                          +{uniqueSpweapon.val1}
+                          {uniqueSpweapon.val1Random > 0
+                            ? `~${uniqueSpweapon.val1 + uniqueSpweapon.val1Random}`
+                            : ""}
+                        </Badge>
+                      ) : null}
+                      {uniqueSpweapon.attr2 && uniqueSpweapon.val2 > 0 ? (
+                        <Badge variant="secondary">
+                          {ATTR_LABELS_TW[uniqueSpweapon.attr2 as keyof typeof ATTR_LABELS_TW] ??
+                            uniqueSpweapon.attr2}{" "}
+                          +{uniqueSpweapon.val2}
+                          {uniqueSpweapon.val2Random > 0
+                            ? `~${uniqueSpweapon.val2 + uniqueSpweapon.val2Random}`
+                            : ""}
+                        </Badge>
+                      ) : null}
+                    </div>
+                    {uniqueSpweapon.effectSkill ? (
+                      <div className="rounded border border-zinc-800/80 bg-zinc-950/60 p-2.5">
+                        <div className="font-medium text-zinc-200">
+                          {uniqueSpweapon.effectSkill.name}
+                        </div>
+                        <p className="mt-1 leading-relaxed text-zinc-400">
+                          {formatSkillDescription(
+                            uniqueSpweapon.effectSkill.descTemplate,
+                            uniqueSpweapon.effectSkill.descParams,
+                            10,
+                          )}
+                        </p>
+                      </div>
+                    ) : null}
+                  </CardContent>
+                </Card>
+              ) : null}
+
               {activeVariant && activeVariant.equipSlots.length > 0 ? (
                 <Card>
                   <CardHeader className="pb-3">
-                    <CardTitle>裝備槽位與武器效率（{selectedVariantIdx} 破）</CardTitle>
+                    <CardTitle>
+                      裝備槽位、效率與高稀有度推薦裝備（{selectedVariantIdx} 破）
+                    </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                      {activeVariant.equipSlots.map((slot) => (
-                        <div
-                          key={slot.slot}
-                          className="rounded-md border border-zinc-800/80 bg-zinc-900/40 p-3 text-xs"
-                        >
-                          <div className="flex items-center justify-between font-medium text-zinc-200">
-                            <span>槽位 {slot.slot}</span>
-                            <span className="font-mono text-amber-300">
-                              {Math.round(slot.efficiency * 100)}%
-                            </span>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                      {activeVariant.equipSlots.map((slot) => {
+                        const recs = recommendedBySlot[slot.slot] ?? [];
+                        const typeNames = slot.equipTypes
+                          .map((t) => EQUIP_TYPE_FALLBACK_MAP[t]?.nameTw)
+                          .filter(Boolean)
+                          .slice(0, 3)
+                          .join(" / ");
+                        return (
+                          <div
+                            key={slot.slot}
+                            className="flex flex-col justify-between rounded-md border border-zinc-800/80 bg-zinc-900/40 p-3 text-xs"
+                          >
+                            <div>
+                              <div className="flex items-center justify-between font-medium text-zinc-200">
+                                <span>槽位 {slot.slot}</span>
+                                <span className="font-mono text-amber-300">
+                                  {Math.round(slot.efficiency * 100)}%
+                                </span>
+                              </div>
+                              <div className="mt-1 text-[11px] text-zinc-500">
+                                底座 {slot.baseCount} · 預裝填 {slot.preloadCount}
+                              </div>
+                              {typeNames ? (
+                                <div className="mt-0.5 truncate text-[11px] text-zinc-400">
+                                  {typeNames}
+                                </div>
+                              ) : null}
+                            </div>
+
+                            {recs.length > 0 ? (
+                              <div className="mt-2.5 border-t border-zinc-800/70 pt-2">
+                                <div className="mb-1.5 text-[10px] text-zinc-500">熱門推薦裝備</div>
+                                <div className="flex flex-wrap gap-1.5">
+                                  {recs.map((eq) => {
+                                    const eqIcon = getAssetUrl(eq.iconPath);
+                                    return (
+                                      <Link
+                                        key={eq.groupId}
+                                        href={`/equipments/${eq.groupId}`}
+                                        title={eq.name}
+                                        className={`flex h-9 w-9 items-center justify-center overflow-hidden rounded bg-zinc-950 transition-transform hover:scale-105 ${getRarityFrameClass(eq.rarity)}`}
+                                      >
+                                        {eqIcon ? (
+                                          <img
+                                            src={eqIcon}
+                                            alt={eq.name}
+                                            loading="lazy"
+                                            className="h-8 w-8 object-contain"
+                                          />
+                                        ) : (
+                                          <span className="text-[9px] text-zinc-500">EQ</span>
+                                        )}
+                                      </Link>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            ) : null}
                           </div>
-                          <div className="mt-1 text-[11px] text-zinc-500">
-                            武器底座 {slot.baseCount} · 預裝填 {slot.preloadCount}
-                          </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   </CardContent>
                 </Card>

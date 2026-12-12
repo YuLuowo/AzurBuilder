@@ -7,12 +7,14 @@ import {
 } from "@azurbuilder/core";
 import {
   and,
+  chapters,
   count,
   desc,
   eq,
   equipments,
   gameEnums,
   inArray,
+  items,
   ne,
   shipRetrofits,
   shipSkins,
@@ -137,7 +139,16 @@ export class MetaController {
       return {
         twVersion: null,
         lastSyncedAt: null,
-        counts: { ships: 0, skins: 0, skills: 0, retrofits: 0, equipments: 0, spweapons: 0 },
+        counts: {
+          ships: 0,
+          skins: 0,
+          skills: 0,
+          retrofits: 0,
+          equipments: 0,
+          spweapons: 0,
+          chapters: 0,
+          items: 0,
+        },
         featuredShips: [],
       };
     }
@@ -149,6 +160,8 @@ export class MetaController {
       [retrofitCountRow],
       [equipCountRow],
       [spweaponCountRow],
+      [chapterCountRow],
+      [itemCountRow],
       [latestSync],
       urShips,
     ] = await Promise.all([
@@ -158,6 +171,8 @@ export class MetaController {
       this.database.db.select({ total: count() }).from(shipRetrofits),
       this.database.db.select({ total: count() }).from(equipments),
       this.database.db.select({ total: count() }).from(spweapons),
+      this.database.db.select({ total: count() }).from(chapters),
+      this.database.db.select({ total: count() }).from(items),
       this.database.db
         .select({ twVersion: syncRuns.twVersion, finishedAt: syncRuns.finishedAt })
         .from(syncRuns)
@@ -192,6 +207,8 @@ export class MetaController {
         retrofits: retrofitCountRow?.total ?? 0,
         equipments: equipCountRow?.total ?? 0,
         spweapons: spweaponCountRow?.total ?? 0,
+        chapters: chapterCountRow?.total ?? 0,
+        items: itemCountRow?.total ?? 0,
       },
       featuredShips: urShips.map((ship) => ({
         groupId: ship.groupId,

@@ -113,4 +113,39 @@ export function buildCdnUrl(
   return base ? `${base}/${cleanPath}` : `/${cleanPath}`;
 }
 
+export interface EhpCalculationInput {
+  durability: number;
+  dodge: number;
+  luck: number;
+  /** 敵方命中值基準（預設 75，約等於 14 圖高壓環境） */
+  enemyHit?: number;
+  /** 敵方幸運基準（預設 50） */
+  enemyLuck?: number;
+  /** 額外減傷百分比（例：15 代表減傷 15%） */
+  damageReductionPct?: number;
+}
+
+/**
+ * 依據碧藍航線官方命中/閃避公式估算有效耐久（eHP）
+ */
+export function calculateShipEhp(input: EhpCalculationInput): {
+  ehp: number;
+  evasionRatePct: number;
+  hitRatePct: number;
+} {
+  const enemyHit = input.enemyHit ?? 75;
+  const enemyLuck = input.enemyLuck ?? 50;
+  const rawHitRate =
+    0.1 + enemyHit / (enemyHit + Math.max(0, input.dodge) + 2) + (enemyLuck - input.luck) / 1000;
+  const hitRate = Math.max(0.1, Math.min(1.0, rawHitRate));
+  const drFactor = Math.max(0.1, 1 - (input.damageReductionPct ?? 0) / 100);
+  const ehp = Math.floor(Math.max(0, input.durability) / (hitRate * drFactor));
+
+  return {
+    ehp,
+    hitRatePct: Number((hitRate * 100).toFixed(1)),
+    evasionRatePct: Number(((1 - hitRate) * 100).toFixed(1)),
+  };
+}
+
 export type { AttrKey };

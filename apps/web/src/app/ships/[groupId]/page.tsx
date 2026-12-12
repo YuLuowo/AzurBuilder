@@ -1,6 +1,17 @@
 import { ShipDetailClient } from "@/components/ship-detail-client";
-import { SITE_URL, fetchShipDetail } from "@/lib/api";
-import { HULL_TYPE_FALLBACK_MAP, RARITY_MAP, getNationalityName } from "@azurbuilder/core";
+import {
+  SITE_URL,
+  fetchChapters,
+  fetchEquipments,
+  fetchShipDetail,
+  fetchSpweapons,
+} from "@/lib/api";
+import {
+  type EquipmentListItem,
+  HULL_TYPE_FALLBACK_MAP,
+  RARITY_MAP,
+  getNationalityName,
+} from "@azurbuilder/core";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -55,6 +66,41 @@ export default async function ShipDetailPage(props: {
     notFound();
   }
 
+  // 反向整合：專屬特殊兵裝、可打撈關卡、各槽位推薦裝備
+  const maxVariant = ship.variants[ship.variants.length - 1];
+  const uniqueEquipTypeKeys = Array.from(
+    new Set(
+      (maxVariant?.equipSlots ?? [])
+        .filter((s) => s.equipTypes.length > 0)
+        .map((s) => s.equipTypes.join(",")),
+    ),
+  );
+
+  const [spweaponRes, dropChaptersRes, ...slotEquipResults] = await Promise.all([
+    fetchSpweapons(new URLSearchParams({ shipGroupId: String(ship.groupId), pageSize: "5" })),
+    fetchChapters(new URLSearchParams({ shipGroupId: String(ship.groupId), pageSize: "20" })),
+    ...uniqueEquipTypeKeys.map((typesKey) =>
+      fetchEquipments(
+        new URLSearchParams({
+          types: typesKey,
+          sort: "rarity",
+          order: "desc",
+          pageSize: "4",
+        }),
+      ).then((res) => [typesKey, res?.items ?? []] as const),
+    ),
+  ]);
+
+  const equipByTypeKey = new Map<string, EquipmentListItem[]>(slotEquipResults);
+  const recommendedBySlot: Record<number, EquipmentListItem[]> = {};
+  for (const slot of maxVariant?.equipSlots ?? []) {
+    const key = slot.equipTypes.join(",");
+    recommendedBySlot[slot.slot] = equipByTypeKey.get(key) ?? [];
+  }
+
+  const uniqueSpweapon = spweaponRes?.items?.[0] ?? null;
+  const dropChapters = dropChaptersRes?.items ?? [];
+
   const hullName = HULL_TYPE_FALLBACK_MAP[ship.hullType]?.nameTw ?? "";
   const nationName = getNationalityName(ship.nationality);
 
@@ -91,7 +137,12 @@ export default async function ShipDetailPage(props: {
         // biome-ignore lint/security/noDangerouslySetInnerHtml: Structured JSON-LD for SEO/GEO
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <ShipDetailClient ship={ship} />
+      <ShipDetailClient
+        ship={ship}
+        uniqueSpweapon={uniqueSpweapon}
+        dropChapters={dropChapters}
+        recommendedBySlot={recommendedBySlot}
+      />
     </>
   );
 }

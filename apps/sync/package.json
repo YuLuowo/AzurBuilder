@@ -10,6 +10,7 @@
     "sync": "tsx src/cli.ts",
     "sync:ships": "tsx src/cli.ts ships",
     "sync:equipments": "tsx src/cli.ts equipments",
+    "sync:chapters": "tsx src/cli.ts chapters",
     "sync:images": "tsx src/cli.ts images"
   },
   "dependencies": {

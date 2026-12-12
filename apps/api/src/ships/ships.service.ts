@@ -1,8 +1,15 @@
-import type {
-  PaginatedResponse,
-  ShipDetailDto,
-  ShipListItem,
-  ShipQueryInput,
+import {
+  type AttrKey,
+  INTIMACY_PRESETS,
+  type PaginatedResponse,
+  type ShipDetailDto,
+  type ShipListItem,
+  type ShipQueryInput,
+  type ShipRankingItem,
+  type SkinGalleryItem,
+  type VoiceSearchHit,
+  calculateShipEhp,
+  calculateShipStats,
 } from "@azurbuilder/core";
 import {
   and,
@@ -12,12 +19,14 @@ import {
   eq,
   ilike,
   inArray,
+  or,
   shipRetrofits,
   shipSkinVoices,
   shipSkins,
   shipVariants,
   ships,
   skills,
+  sql,
 } from "@azurbuilder/db";
 import { Inject, Injectable, NotFoundException, ServiceUnavailableException } from "@nestjs/common";
 import { DatabaseService } from "../db/database.service";
@@ -296,6 +305,363 @@ export class ShipsService {
       skinId: row.skinId,
       lines: row.lines,
       extraLines: row.extraLines,
+    };
+  }
+
+  async listAllShipsCompact(): Promise<ShipListItem[]> {
+    if (!this.database.isConfigured) {
+      throw new ServiceUnavailableException("資料庫尚未連線設定（DATABASE_URL）。");
+    }
+
+    const [shipRows, skinRows] = await Promise.all([
+      this.database.db.select().from(ships).orderBy(asc(ships.indexId), asc(ships.groupId)),
+      this.database.db
+        .select({ skinId: shipSkins.skinId, assets: shipSkins.assets })
+        .from(shipSkins),
+    ]);
+    const skinMap = new Map(skinRows.map((s) => [s.skinId, s.assets]));
+
+    return shipRows.map((ship) => {
+      const assets = skinMap.get(ship.defaultSkinId);
+      return {
+        groupId: ship.groupId,
+        indexId: ship.indexId,
+        code: ship.code,
+        name: ship.name,
+        englishName: ship.englishName,
+        nationality: ship.nationality,
+        hullType: ship.hullType,
+        rarity: ship.rarity,
+        armorType: ship.armorType,
+        handbookType: ship.handbookType,
+        hasRetrofit: ship.hasRetrofit,
+        defaultSkinId: ship.defaultSkinId,
+        iconPath: assets?.icon ?? null,
+        bannerPath: assets?.banner ?? null,
+      };
+    });
+  }
+
+  async listShipRankings(params: {
+    hullType?: number;
+    nationality?: number;
+    rarity?: number;
+    sort?: string;
+    level?: number;
+    intimacy?: string;
+    enemyHit?: number;
+    limit?: number;
+  }): Promise<ShipRankingItem[]> {
+    if (!this.database.isConfigured) {
+      throw new ServiceUnavailableException("資料庫尚未連線設定（DATABASE_URL）。");
+    }
+
+    const conditions = [];
+    if (params.hullType !== undefined) {
+      conditions.push(eq(ships.hullType, params.hullType));
+    }
+    if (params.nationality !== undefined) {
+      conditions.push(eq(ships.nationality, params.nationality));
+    }
+    if (params.rarity !== undefined) {
+      conditions.push(eq(ships.rarity, params.rarity));
+    }
+
+    const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
+    const shipRows = await this.database.db.select().from(ships).where(whereClause);
+    if (shipRows.length === 0) return [];
+
+    const groupIds = shipRows.map((s) => s.groupId);
+    const defaultSkinIds = shipRows.map((s) => s.defaultSkinId);
+
+    const [variantRows, skinRows] = await Promise.all([
+      this.database.db.select().from(shipVariants).where(inArray(shipVariants.groupId, groupIds)),
+      this.database.db
+        .select({ skinId: shipSkins.skinId, assets: shipSkins.assets })
+        .from(shipSkins)
+        .where(inArray(shipSkins.skinId, defaultSkinIds)),
+    ]);
+
+    const skinMap = new Map(skinRows.map((s) => [s.skinId, s.assets]));
+    const maxVariantMap = new Map<number, (typeof variantRows)[number]>();
+    for (const v of variantRows) {
+      const isPlayable =
+        Math.floor(v.shipId / 10) === v.groupId && v.shipId % 10 >= 1 && v.shipId % 10 <= 4;
+      const existing = maxVariantMap.get(v.groupId);
+      if (!existing) {
+        maxVariantMap.set(v.groupId, v);
+      } else {
+        const existingPlayable =
+          Math.floor(existing.shipId / 10) === existing.groupId &&
+          existing.shipId % 10 >= 1 &&
+          existing.shipId % 10 <= 4;
+        if (isPlayable && (!existingPlayable || v.shipId > existing.shipId)) {
+          maxVariantMap.set(v.groupId, v);
+        } else if (!existingPlayable && v.shipId > existing.shipId) {
+          maxVariantMap.set(v.groupId, v);
+        }
+      }
+    }
+
+    const level = Math.max(1, Math.min(125, params.level ?? 125));
+    const intimacyEntry =
+      INTIMACY_PRESETS.find((item) => item.key === params.intimacy) ?? INTIMACY_PRESETS[3]!;
+    const enemyHit = Math.max(1, Math.min(300, params.enemyHit ?? 75));
+    const sortKey = params.sort ?? "ehp";
+    const limit = Math.max(1, Math.min(100, params.limit ?? 50));
+
+    const ranked: ShipRankingItem[] = [];
+    for (const ship of shipRows) {
+      const variant = maxVariantMap.get(ship.groupId);
+      if (!variant) continue;
+
+      const stats = calculateShipStats({
+        level,
+        intimacyMultiplier: intimacyEntry.multiplier,
+        baseAttrs: variant.baseAttrs,
+        growthAttrs: variant.growthAttrs,
+        growthExtraAttrs: variant.growthExtraAttrs,
+        strengthenAttrs: variant.strengthenAttrs,
+      });
+
+      const ehpRes = calculateShipEhp({
+        durability: stats.durability,
+        dodge: stats.dodge,
+        luck: stats.luck,
+        enemyHit,
+      });
+
+      ranked.push({
+        groupId: ship.groupId,
+        indexId: ship.indexId,
+        name: ship.name,
+        nationality: ship.nationality,
+        hullType: ship.hullType,
+        rarity: ship.rarity,
+        armorType: ship.armorType,
+        hasRetrofit: ship.hasRetrofit,
+        iconPath: skinMap.get(ship.defaultSkinId)?.icon ?? null,
+        oilAtEnd: variant.oilAtEnd,
+        stats,
+        ehp: ehpRes.ehp,
+        evasionRatePct: ehpRes.evasionRatePct,
+      });
+    }
+
+    const validStatKeys = new Set<AttrKey>([
+      "durability",
+      "cannon",
+      "torpedo",
+      "antiaircraft",
+      "air",
+      "reload",
+      "hit",
+      "dodge",
+      "speed",
+      "luck",
+      "antisub",
+    ]);
+
+    ranked.sort((a, b) => {
+      if (sortKey === "ehp") {
+        return b.ehp - a.ehp || b.stats.durability - a.stats.durability;
+      }
+      if (validStatKeys.has(sortKey as AttrKey)) {
+        const k = sortKey as AttrKey;
+        return (b.stats[k] ?? 0) - (a.stats[k] ?? 0) || b.ehp - a.ehp;
+      }
+      return b.ehp - a.ehp;
+    });
+
+    return ranked.slice(0, limit);
+  }
+
+  async listSkinsGallery(params: {
+    q?: string;
+    tag?: number;
+    illustratorId?: number;
+    voiceActorId?: number;
+    nonDefaultOnly?: boolean;
+    page: number;
+    pageSize: number;
+  }): Promise<PaginatedResponse<SkinGalleryItem>> {
+    if (!this.database.isConfigured) {
+      throw new ServiceUnavailableException("資料庫尚未連線設定（DATABASE_URL）。");
+    }
+
+    const conditions = [];
+    if (params.nonDefaultOnly) {
+      conditions.push(sql`${shipSkins.groupIndex} > 0`);
+    }
+    if (params.tag !== undefined) {
+      conditions.push(sql`${params.tag} = ANY(${shipSkins.tags})`);
+    }
+    if (params.illustratorId !== undefined) {
+      conditions.push(eq(shipSkins.illustratorId, params.illustratorId));
+    }
+    if (params.voiceActorId !== undefined) {
+      conditions.push(eq(shipSkins.voiceActorId, params.voiceActorId));
+    }
+    if (params.q) {
+      const pattern = `%${params.q.toLowerCase()}%`;
+      conditions.push(
+        or(
+          ilike(shipSkins.name, pattern),
+          ilike(shipSkins.desc, pattern),
+          ilike(ships.searchText, pattern),
+        ),
+      );
+    }
+
+    const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
+    const offset = (params.page - 1) * params.pageSize;
+
+    const [totalRow, rows] = await Promise.all([
+      this.database.db
+        .select({ total: count() })
+        .from(shipSkins)
+        .innerJoin(ships, eq(shipSkins.groupId, ships.groupId))
+        .where(whereClause),
+      this.database.db
+        .select({
+          skinId: shipSkins.skinId,
+          groupId: shipSkins.groupId,
+          name: shipSkins.name,
+          desc: shipSkins.desc,
+          skinType: shipSkins.skinType,
+          illustratorId: shipSkins.illustratorId,
+          voiceActorId: shipSkins.voiceActorId,
+          tags: shipSkins.tags,
+          assets: shipSkins.assets,
+          shipName: ships.name,
+          shipRarity: ships.rarity,
+          nationality: ships.nationality,
+          hullType: ships.hullType,
+        })
+        .from(shipSkins)
+        .innerJoin(ships, eq(shipSkins.groupId, ships.groupId))
+        .where(whereClause)
+        .orderBy(desc(shipSkins.skinId))
+        .limit(params.pageSize)
+        .offset(offset),
+    ]);
+
+    const total = totalRow[0]?.total ?? 0;
+
+    return {
+      items: rows.map((r) => ({
+        skinId: r.skinId,
+        groupId: r.groupId,
+        shipName: r.shipName,
+        shipRarity: r.shipRarity,
+        nationality: r.nationality,
+        hullType: r.hullType,
+        name: r.name,
+        desc: r.desc,
+        skinType: r.skinType,
+        illustratorId: r.illustratorId,
+        voiceActorId: r.voiceActorId,
+        tags: r.tags ?? [],
+        iconPath: r.assets?.icon ?? null,
+        paintingPath: r.assets?.painting ?? null,
+        bannerPath: r.assets?.banner ?? null,
+      })),
+      total,
+      page: params.page,
+      pageSize: params.pageSize,
+      totalPages: Math.max(1, Math.ceil(total / params.pageSize)),
+    };
+  }
+
+  async searchSkinVoices(params: {
+    q: string;
+    page: number;
+    pageSize: number;
+  }): Promise<PaginatedResponse<VoiceSearchHit>> {
+    if (!this.database.isConfigured) {
+      throw new ServiceUnavailableException("資料庫尚未連線設定（DATABASE_URL）。");
+    }
+
+    const q = params.q.trim();
+    if (!q) {
+      return {
+        items: [],
+        total: 0,
+        page: params.page,
+        pageSize: params.pageSize,
+        totalPages: 1,
+      };
+    }
+
+    const pattern = `%${q}%`;
+    const whereClause = or(
+      sql`${shipSkinVoices.lines}::text ILIKE ${pattern}`,
+      sql`${shipSkinVoices.extraLines}::text ILIKE ${pattern}`,
+    );
+
+    const offset = (params.page - 1) * params.pageSize;
+    const [totalRow, rows] = await Promise.all([
+      this.database.db
+        .select({ total: count() })
+        .from(shipSkinVoices)
+        .innerJoin(shipSkins, eq(shipSkinVoices.skinId, shipSkins.skinId))
+        .innerJoin(ships, eq(shipSkins.groupId, ships.groupId))
+        .where(whereClause),
+      this.database.db
+        .select({
+          skinId: shipSkinVoices.skinId,
+          lines: shipSkinVoices.lines,
+          extraLines: shipSkinVoices.extraLines,
+          skinName: shipSkins.name,
+          assets: shipSkins.assets,
+          groupId: ships.groupId,
+          shipName: ships.name,
+        })
+        .from(shipSkinVoices)
+        .innerJoin(shipSkins, eq(shipSkinVoices.skinId, shipSkins.skinId))
+        .innerJoin(ships, eq(shipSkins.groupId, ships.groupId))
+        .where(whereClause)
+        .orderBy(asc(ships.indexId), asc(shipSkinVoices.skinId))
+        .limit(params.pageSize)
+        .offset(offset),
+    ]);
+
+    const lowerQ = q.toLowerCase();
+    const hits: VoiceSearchHit[] = [];
+
+    for (const row of rows) {
+      let matchedKey = "";
+      let matchedText = "";
+
+      const entries = [...Object.entries(row.lines ?? {}), ...Object.entries(row.extraLines ?? {})];
+      for (const [k, v] of entries) {
+        if (typeof v === "string" && v.toLowerCase().includes(lowerQ)) {
+          matchedKey = k;
+          matchedText = v;
+          break;
+        }
+      }
+
+      if (matchedText) {
+        hits.push({
+          skinId: row.skinId,
+          groupId: row.groupId,
+          shipName: row.shipName,
+          skinName: row.skinName,
+          iconPath: row.assets?.icon ?? null,
+          lineKey: matchedKey,
+          text: matchedText,
+        });
+      }
+    }
+
+    const total = totalRow[0]?.total ?? 0;
+    return {
+      items: hits,
+      total,
+      page: params.page,
+      pageSize: params.pageSize,
+      totalPages: Math.max(1, Math.ceil(total / params.pageSize)),
     };
   }
 }

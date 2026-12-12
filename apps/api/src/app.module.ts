@@ -1,4 +1,6 @@
 import { Module } from "@nestjs/common";
+import { ChaptersController, ItemsController } from "./chapters/chapters.controller";
+import { ChaptersService } from "./chapters/chapters.service";
 import { DatabaseModule } from "./db/database.module";
 import { EquipmentsController, SpweaponsController } from "./equipments/equipments.controller";
 import { EquipmentsService } from "./equipments/equipments.service";
@@ -17,7 +19,9 @@ import { ShipsService } from "./ships/ships.service";
     EquipmentsController,
     SpweaponsController,
     FleetsController,
+    ChaptersController,
+    ItemsController,
   ],
-  providers: [ShipsService, EquipmentsService, FleetsService],
+  providers: [ShipsService, EquipmentsService, FleetsService, ChaptersService],
 })
 export class AppModule {}

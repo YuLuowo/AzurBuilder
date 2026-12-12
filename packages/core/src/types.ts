@@ -271,3 +271,123 @@ export interface FleetShareDto {
   viewCount: number;
   createdAt: string;
 }
+
+// ============================================================================
+// Chapters (Stage Drops), Items, Rankings, Skins Gallery & Voice Search
+// ============================================================================
+
+export interface ItemDto {
+  itemId: number;
+  name: string;
+  desc: string | null;
+  type: number;
+  rarity: number;
+  iconKey: string;
+  iconPath: string | null;
+  usage: string | null;
+}
+
+export interface ChapterDropShip {
+  groupId: number;
+  name: string;
+  rarity: number;
+  hullType: number;
+  iconPath: string | null;
+}
+
+export interface ChapterDropItem {
+  itemId: number;
+  name: string;
+  rarity: number;
+  type: number;
+  iconPath: string | null;
+}
+
+export interface ChapterDto {
+  chapterId: number;
+  chapterCode: string;
+  name: string;
+  profiles: string | null;
+  mapId: number;
+  actId: number;
+  category: "normal" | "hard" | "event";
+  unlockLevel: number;
+  entryOil: number;
+  oilLimitMob: number;
+  oilLimitBoss: number;
+  oilLimitSub: number;
+  airDominance: number;
+  bestAirDominance: number;
+  bossLevel: number;
+  mobLevelMin: number;
+  mobLevelMax: number;
+  bossExp: number;
+  dropShips: ChapterDropShip[];
+  dropItems: ChapterDropItem[];
+}
+
+export const itemQuerySchema = z.object({
+  q: z.string().trim().max(100).optional(),
+  type: z.coerce.number().int().optional(),
+  rarity: z.coerce.number().int().min(1).max(6).optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(100).default(48),
+});
+
+export type ItemQueryInput = z.infer<typeof itemQuerySchema>;
+
+export const chapterQuerySchema = z.object({
+  q: z.string().trim().max(100).optional(),
+  category: z.enum(["normal", "hard", "event"]).optional(),
+  mapId: z.coerce.number().int().optional(),
+  shipGroupId: z.coerce.number().int().optional(),
+  itemId: z.coerce.number().int().optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(100).default(40),
+});
+
+export type ChapterQueryInput = z.infer<typeof chapterQuerySchema>;
+
+export interface ShipRankingItem {
+  groupId: number;
+  indexId: number;
+  name: string;
+  nationality: number;
+  hullType: number;
+  rarity: number;
+  armorType: number;
+  hasRetrofit: boolean;
+  iconPath: string | null;
+  oilAtEnd: number;
+  stats: ShipAttrMap;
+  ehp: number;
+  evasionRatePct: number;
+}
+
+export interface SkinGalleryItem {
+  skinId: number;
+  groupId: number;
+  shipName: string;
+  shipRarity: number;
+  nationality: number;
+  hullType: number;
+  name: string;
+  desc: string | null;
+  skinType: number;
+  illustratorId: number | null;
+  voiceActorId: number | null;
+  tags: number[];
+  iconPath: string | null;
+  paintingPath: string | null;
+  bannerPath: string | null;
+}
+
+export interface VoiceSearchHit {
+  skinId: number;
+  groupId: number;
+  shipName: string;
+  skinName: string;
+  iconPath: string | null;
+  lineKey: string;
+  text: string;
+}

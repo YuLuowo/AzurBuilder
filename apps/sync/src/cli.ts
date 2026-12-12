@@ -2,6 +2,7 @@ import { resolve } from "node:path";
 import { createDb, eq, syncRuns } from "@azurbuilder/db";
 import { createR2StorageFromEnv } from "@azurbuilder/storage";
 import { config } from "dotenv";
+import { runChaptersSync } from "./pipelines/chapters.js";
 import { runEquipmentsSync } from "./pipelines/equipments.js";
 import { runImagesSync } from "./pipelines/images.js";
 import { runShipsSync } from "./pipelines/ships.js";
@@ -11,7 +12,7 @@ import { sendDiscordWebhook } from "./webhook.js";
 config({ path: resolve(process.cwd(), "../../.env") });
 config();
 
-type PipelineTarget = "all" | "ships" | "equipments" | "images";
+type PipelineTarget = "all" | "ships" | "equipments" | "chapters" | "images";
 
 function parseArgs(argv: string[]) {
   const flags = new Set(argv.filter((a) => a.startsWith("--")));
@@ -51,7 +52,12 @@ async function main() {
     let twVersion = "unknown";
     let commitSha = "";
 
-    if (target === "all" || target === "ships" || target === "equipments") {
+    if (
+      target === "all" ||
+      target === "ships" ||
+      target === "equipments" ||
+      target === "chapters"
+    ) {
       const snapshot = await syncUpstreamLuaRepo({ cacheDir, skipFetch });
       twDir = snapshot.twDir;
       twVersion = snapshot.twVersion;
@@ -83,6 +89,15 @@ async function main() {
 
     if (target === "all" || target === "equipments") {
       summary.equipments = await runEquipmentsSync({
+        twDir,
+        twVersion,
+        db: dbConn?.db ?? null,
+        dryRun,
+      });
+    }
+
+    if (target === "all" || target === "chapters") {
+      summary.chapters = await runChaptersSync({
         twDir,
         twVersion,
         db: dbConn?.db ?? null,

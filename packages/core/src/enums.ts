@@ -140,3 +140,37 @@ export function getNationalityName(code: number): string {
   }
   return NATIONALITY_FALLBACK_MAP[code]?.nameTw ?? `未知勢力 (${code})`;
 }
+
+/** 換裝標籤對照（對應 ship_skin_template.tag） */
+export const SKIN_TAG_MAP: Record<number, string> = {
+  1: "Live2D",
+  2: "背景特效",
+  4: "動態立繪",
+  5: "雙人 / 互動",
+  6: "專屬背景",
+  7: "誓約",
+  8: "專屬動作",
+  9: "L2D+",
+  10: "雙重形態",
+  11: "特別演出",
+};
+
+/** 道具分類繁中名稱（對應 item_data_statistics.type） */
+export const ITEM_TYPE_MAP: Record<number, string> = {
+  1: "一般消耗品",
+  2: "資源 / 貨幣",
+  3: "科技箱",
+  4: "改造圖紙",
+  5: "技能教材",
+  6: "裝備強化部件",
+  7: "禮包 / 隨機箱",
+  8: "特殊道具",
+  9: "裝備設計圖",
+  10: "活動道具",
+  11: "突破 / 覺醒素材",
+  12: "研發 / 科研素材",
+  13: "兵裝素材",
+  14: "後宅 / 家具",
+  20: "指揮喵道具",
+  98: "基礎資源",
+};

@@ -8,6 +8,9 @@ export const metadata: Metadata = {
   alternates: { canonical: "/tools/cd" },
 };
 
-export default function CdCalculatorPage() {
-  return <CdCalculatorClient />;
+export default async function CdCalculatorPage(props: {
+  searchParams: Promise<{ preset?: string }>;
+}) {
+  const sp = await props.searchParams;
+  return <CdCalculatorClient initialPreset={sp.preset ?? null} />;
 }

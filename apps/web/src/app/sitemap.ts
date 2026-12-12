@@ -8,9 +8,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/ships`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: `${SITE_URL}/equipments`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: `${SITE_URL}/spweapons`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${SITE_URL}/skins`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
+    { url: `${SITE_URL}/chapters`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${SITE_URL}/items`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
     { url: `${SITE_URL}/builder`, lastModified: now, changeFrequency: "monthly", priority: 0.9 },
     { url: `${SITE_URL}/tools/cd`, lastModified: now, changeFrequency: "monthly", priority: 0.85 },
+    {
+      url: `${SITE_URL}/tools/compare`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.85,
+    },
     { url: `${SITE_URL}/tools/tech`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
+    {
+      url: `${SITE_URL}/games/azurdle`,
+      lastModified: now,
+      changeFrequency: "daily",
+      priority: 0.8,
+    },
   ];
 
   // 分頁抓取全部台服艦船

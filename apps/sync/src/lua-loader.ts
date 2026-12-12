@@ -42,7 +42,7 @@ export async function executeLuaTableScript(
       for k, v in pairs(t) do
         local ks = tostring(k)
         if type(v) == "table" and ks ~= "all" and string.sub(ks, 1, 15) ~= "get_id_list_by_" then
-          out[ks] = v
+          out["k:" .. ks] = v
         end
       end
       return out
@@ -54,7 +54,8 @@ export async function executeLuaTableScript(
 
     const raw = result as Record<string, unknown>;
     const normalized: LuaTableMap = {};
-    for (const [key, value] of Object.entries(raw)) {
+    for (const [rawKey, value] of Object.entries(raw)) {
+      const key = rawKey.startsWith("k:") ? rawKey.slice(2) : rawKey;
       if (
         key === "all" ||
         key === "__name" ||
