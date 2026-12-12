@@ -21,6 +21,11 @@ export async function generateMetadata(props: {
       description: share.description || "點擊檢視完整主力、先鋒編組與裝備搭配。",
       url: `${SITE_URL}/builder/s/${share.slug}`,
     },
+    twitter: {
+      card: "summary_large_image",
+      title: `${share.title} | AzurBuilder 艦隊分享`,
+      description: share.description || "點擊檢視完整主力、先鋒編組與裝備搭配。",
+    },
   };
 }
 
