@@ -494,7 +494,7 @@ export class ShipsService {
       conditions.push(sql`${shipSkins.groupIndex} > 0`);
     }
     if (params.tag !== undefined) {
-      conditions.push(sql`${params.tag} = ANY(${shipSkins.tags})`);
+      conditions.push(sql`${shipSkins.tags} @> ${JSON.stringify([params.tag])}::jsonb`);
     }
     if (params.illustratorId !== undefined) {
       conditions.push(eq(shipSkins.illustratorId, params.illustratorId));

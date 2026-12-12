@@ -65,7 +65,8 @@ export class ItemsController {
     name: "type",
     required: false,
     type: Number,
-    description: "道具分類代碼（如 8=裝備設計圖, 7=科技箱, 4=改造圖紙）",
+    description:
+      "道具分類代碼（9=裝備設計圖, 7=改造圖紙, 5=科技箱, 4=強化部件, 10=技能教材, 12=科研藍圖）",
   })
   @ApiQuery({ name: "rarity", required: false, type: Number, description: "稀有度（1~6）" })
   @ApiQuery({ name: "page", required: false, type: Number, description: "頁碼（預設 1）" })

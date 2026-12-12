@@ -23,13 +23,14 @@ interface ItemsClientProps {
 
 const FEATURED_ITEM_TYPES = [
   { code: "", label: "全部分類" },
-  { code: "8", label: "裝備設計圖" },
-  { code: "4", label: "改造圖紙" },
-  { code: "7", label: "科技箱" },
+  { code: "9", label: "裝備設計圖" },
+  { code: "7", label: "改造圖紙" },
+  { code: "5", label: "科技箱" },
+  { code: "4", label: "強化與突破部件" },
   { code: "10", label: "技能教材" },
-  { code: "12", label: "突破素材" },
-  { code: "9", label: "消耗禮包" },
-  { code: "13", label: "科研藍圖" },
+  { code: "12", label: "科研艦船藍圖" },
+  { code: "13", label: "定向藍圖 / 研發" },
+  { code: "11", label: "外觀裝備箱" },
 ];
 
 export function ItemsClient({ initialData, initialFilters }: ItemsClientProps) {
