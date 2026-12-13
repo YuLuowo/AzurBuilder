@@ -15,20 +15,17 @@ export default async function AzurdlePage() {
   const allShips = await fetchAllShipsCompact();
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-      <div className="mb-6 border-b border-zinc-800 pb-5">
-        <p className="text-xs font-medium uppercase tracking-widest text-zinc-500">
-          Daily Ship Deduction Game
-        </p>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-zinc-100 sm:text-3xl">
-          Azurdle 每日猜艦娘
-        </h1>
-        <p className="mt-1.5 text-sm text-zinc-400">
-          輸入任意台服艦船名稱，依據陣營、艦種、稀有度（↑/↓）、裝甲、是否可改造與圖鑑編號（↑/↓）的回饋，推理出今日目標艦船。
-        </p>
+    <div className="mx-auto max-w-5xl space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight text-zinc-50">Azurdle 每日猜艦娘</h1>
+          <p className="mt-1 text-xs text-zinc-400">
+            輸入任意台服艦船名稱，依據陣營、艦種、稀有度（↑/↓）、裝甲、是否可改造與圖鑑編號（↑/↓）推理出今日目標艦船
+          </p>
+        </div>
       </div>
 
       <AzurdleClient allShips={allShips} />
-    </main>
+    </div>
   );
 }

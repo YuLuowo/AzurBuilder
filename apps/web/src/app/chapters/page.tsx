@@ -40,22 +40,17 @@ export default async function ChaptersPage({ searchParams }: ChaptersPageProps) 
   const data = await fetchChapters(query);
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-      <div className="mb-6 flex flex-col gap-2 border-b border-zinc-800 pb-5 sm:flex-row sm:items-end sm:justify-between">
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-medium uppercase tracking-widest text-zinc-500">
-            Stage Drops & Oil Caps
-          </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-zinc-100 sm:text-3xl">
-            關卡掉落表
-          </h1>
-          <p className="mt-1.5 text-sm text-zinc-400">
-            台服主線、困難與活動海域掉落資料庫——輸入「3-4」、「赤城」、「碉堡山」或裝備設計圖名稱即可立即反查打撈海域與鎖油上限。
+          <h1 className="text-2xl font-semibold tracking-tight text-zinc-50">關卡掉落表</h1>
+          <p className="mt-1 text-xs text-zinc-400">
+            台服主線、困難與活動海域掉落資料庫——輸入「3-4」、「赤城」、「碉堡山」或裝備設計圖名稱即可反查打撈點與鎖油上限
           </p>
         </div>
         {data && (
-          <div className="text-xs text-zinc-500">
-            符合條件共 <span className="font-semibold text-zinc-200">{data.total}</span> 個關卡
+          <div className="font-mono text-xs text-zinc-400">
+            共 <span className="font-semibold text-zinc-100">{data.total}</span> 個關卡
           </div>
         )}
       </div>
@@ -71,6 +66,6 @@ export default async function ChaptersPage({ searchParams }: ChaptersPageProps) 
           page: Number(page) || 1,
         }}
       />
-    </main>
+    </div>
   );
 }

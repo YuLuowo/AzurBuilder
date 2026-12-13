@@ -50,24 +50,21 @@ export default async function SkinsPage({ searchParams }: SkinsPageProps) {
   ]);
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-      <div className="mb-6 flex flex-col gap-2 border-b border-zinc-800 pb-5 sm:flex-row sm:items-end sm:justify-between">
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-medium uppercase tracking-widest text-zinc-500">
-            Skin Gallery & Voice Full-Text Search
-          </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-zinc-100 sm:text-3xl">
+          <h1 className="text-2xl font-semibold tracking-tight text-zinc-50">
             換裝立繪畫廊 &amp; 台詞搜尋
           </h1>
-          <p className="mt-1.5 text-sm text-zinc-400">
+          <p className="mt-1 text-xs text-zinc-400">
             篩選台服
-            Live2D、動態立繪、L2D+、誓約與同畫師／同聲優作品，或直接用台詞反查是哪位艦船說的話。
+            Live2D、動態立繪、L2D+、誓約與同畫師／同聲優作品，或直接用台詞反查是哪位艦船說的話
           </p>
         </div>
         {galleryData && tab === "gallery" && (
-          <div className="text-xs text-zinc-500">
+          <div className="font-mono text-xs text-zinc-400">
             共{" "}
-            <span className="font-semibold text-zinc-200">
+            <span className="font-semibold text-zinc-100">
               {galleryData.total.toLocaleString()}
             </span>{" "}
             款換裝
@@ -88,6 +85,6 @@ export default async function SkinsPage({ searchParams }: SkinsPageProps) {
           page: Number(page) || 1,
         }}
       />
-    </main>
+    </div>
   );
 }

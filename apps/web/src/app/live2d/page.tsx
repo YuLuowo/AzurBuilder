@@ -30,22 +30,17 @@ export default async function Live2dPage({ searchParams }: Live2dPageProps) {
   const skins = (data?.items ?? []).filter((s) => Boolean(s.live2dUrl));
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-      <div className="mb-6 flex flex-col gap-2 border-b border-zinc-800 pb-5 sm:flex-row sm:items-end sm:justify-between">
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-medium uppercase tracking-widest text-zinc-500">
-            Interactive Live2D Studio
-          </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-zinc-100 sm:text-3xl">
-            Live2D 互動預覽室
-          </h1>
-          <p className="mt-1.5 text-sm text-zinc-400">
+          <h1 className="text-2xl font-semibold tracking-tight text-zinc-50">Live2D 互動預覽室</h1>
+          <p className="mt-1 text-xs text-zinc-400">
             直接在瀏覽器互動預覽台服 Live2D
-            換裝——支援游標視線跟隨、身體／摸頭點擊熱區、全套動作播放與台服繁中台詞同步字幕。
+            換裝——支援游標視線跟隨、身體／摸頭點擊熱區、全套動作播放與台服繁中台詞字幕
           </p>
         </div>
-        <div className="text-xs text-zinc-500">
-          已收錄可互動模型 <span className="font-semibold text-zinc-200">{skins.length}</span> 款
+        <div className="font-mono text-xs text-zinc-400">
+          共 <span className="font-semibold text-zinc-100">{skins.length}</span> 款可互動模型
         </div>
       </div>
 
@@ -53,6 +48,6 @@ export default async function Live2dPage({ searchParams }: Live2dPageProps) {
         skins={skins}
         initialSkinId={Number.isFinite(initialSkinId) ? initialSkinId : null}
       />
-    </main>
+    </div>
   );
 }
