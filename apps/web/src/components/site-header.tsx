@@ -27,6 +27,7 @@ const DEX_GROUP: NavGroup = {
     { href: "/equipments", label: "裝備圖鑑", desc: "+0~+13 強化屬性、傷害與實測射速" },
     { href: "/spweapons", label: "特殊兵裝", desc: "專屬與通用特殊兵裝（專武）圖鑑" },
     { href: "/skins", label: "換裝與台詞", desc: "Live2D／動態立繪畫廊與台詞全文搜尋" },
+    { href: "/live2d", label: "Live2D 互動預覽", desc: "165+ 款換裝即時觸摸互動、動作與台詞字幕" },
     { href: "/items", label: "道具與設計圖", desc: "裝備設計圖、改造圖紙與物資反查" },
   ],
 };

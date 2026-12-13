@@ -203,8 +203,19 @@ export class SkinsController {
     type: Boolean,
     description: "僅顯示非預設換裝（預設 true）",
   })
+  @ApiQuery({
+    name: "hasLive2d",
+    required: false,
+    type: Boolean,
+    description: "僅顯示支援網頁即時互動播放 Live2D 之換裝",
+  })
   @ApiQuery({ name: "page", required: false, type: Number, description: "頁碼（預設 1）" })
-  @ApiQuery({ name: "pageSize", required: false, type: Number, description: "每頁筆數（預設 36）" })
+  @ApiQuery({
+    name: "pageSize",
+    required: false,
+    type: Number,
+    description: "每頁筆數（預設 36，上限 250）",
+  })
   @ApiOkResponse({ description: "分頁換裝列表" })
   async listSkins(@Query() rawQuery: Record<string, unknown>) {
     const num = (v: unknown) => {
@@ -213,11 +224,12 @@ export class SkinsController {
       return Number.isFinite(n) ? n : undefined;
     };
     const page = Math.max(1, num(rawQuery.page) ?? 1);
-    const pageSize = Math.max(1, Math.min(80, num(rawQuery.pageSize) ?? 36));
+    const pageSize = Math.max(1, Math.min(250, num(rawQuery.pageSize) ?? 36));
     const nonDefaultOnly =
       rawQuery.nonDefaultOnly === undefined
         ? true
         : rawQuery.nonDefaultOnly !== "false" && rawQuery.nonDefaultOnly !== false;
+    const hasLive2d = rawQuery.hasLive2d === "true" || rawQuery.hasLive2d === true;
 
     return this.shipsService.listSkinsGallery({
       q: typeof rawQuery.q === "string" && rawQuery.q.trim() ? rawQuery.q.trim() : undefined,
@@ -225,6 +237,7 @@ export class SkinsController {
       illustratorId: num(rawQuery.illustratorId),
       voiceActorId: num(rawQuery.voiceActorId),
       nonDefaultOnly,
+      hasLive2d,
       page,
       pageSize,
     });

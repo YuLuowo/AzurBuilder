@@ -28,6 +28,7 @@ export interface SkinAssets {
   painting: string | null;
   banner: string | null;
   shipyard: string | null;
+  live2d?: string | null;
 }
 
 export interface ShipListItem {
@@ -381,6 +382,7 @@ export interface SkinGalleryItem {
   iconPath: string | null;
   paintingPath: string | null;
   bannerPath: string | null;
+  live2dUrl?: string | null;
 }
 
 export interface VoiceSearchHit {

@@ -5,6 +5,7 @@ import { config } from "dotenv";
 import { runChaptersSync } from "./pipelines/chapters.js";
 import { runEquipmentsSync } from "./pipelines/equipments.js";
 import { runImagesSync } from "./pipelines/images.js";
+import { runLive2dSync } from "./pipelines/live2d.js";
 import { runShipsSync } from "./pipelines/ships.js";
 import { syncUpstreamLuaRepo } from "./upstream.js";
 import { sendDiscordWebhook } from "./webhook.js";
@@ -12,7 +13,7 @@ import { sendDiscordWebhook } from "./webhook.js";
 config({ path: resolve(process.cwd(), "../../.env") });
 config();
 
-type PipelineTarget = "all" | "ships" | "equipments" | "chapters" | "images";
+type PipelineTarget = "all" | "ships" | "equipments" | "chapters" | "live2d" | "images";
 
 function parseArgs(argv: string[]) {
   const flags = new Set(argv.filter((a) => a.startsWith("--")));
@@ -100,6 +101,13 @@ async function main() {
       summary.chapters = await runChaptersSync({
         twDir,
         twVersion,
+        db: dbConn?.db ?? null,
+        dryRun,
+      });
+    }
+
+    if (target === "all" || target === "live2d") {
+      summary.live2d = await runLive2dSync({
         db: dbConn?.db ?? null,
         dryRun,
       });

@@ -27,7 +27,9 @@ interface FernandoShipGroupEntry {
   skins: Record<string, FernandoSkinEntry>;
 }
 
-const SKIN_ASSET_FIELDS: readonly (keyof SkinAssets)[] = [
+type SkinImageField = Exclude<keyof SkinAssets, "live2d">;
+
+const SKIN_ASSET_FIELDS: readonly SkinImageField[] = [
   "icon",
   "qicon",
   "chibi",
@@ -139,7 +141,7 @@ export async function runImagesSync(options: {
 
   const defaultSkinIds = new Set(dbShips.map((s) => s.defaultSkinId));
   const targetSkins = defaultOnly ? dbSkins.filter((s) => defaultSkinIds.has(s.skinId)) : dbSkins;
-  const targetFields: readonly (keyof SkinAssets)[] =
+  const targetFields: readonly SkinImageField[] =
     defaultOnly || skinsCore ? ["icon", "painting", "banner"] : SKIN_ASSET_FIELDS;
 
   const assetMap = new Map(existingAssets.map((a) => [a.assetKey, a]));

@@ -10,6 +10,7 @@
 - 裝備詳情頁: https://azurbuilder.com/equipments/{groupId}
 - 特殊兵裝（專武）圖鑑: https://azurbuilder.com/spweapons
 - 換裝立繪畫廊與台詞全文搜尋（Live2D / 動態 / 誓約 / 聽台詞找老婆）: https://azurbuilder.com/skins
+- Live2D 互動預覽室（165+ 款換裝即時觸摸互動、動作播放與台服台詞字幕）: https://azurbuilder.com/live2d
 - 關卡掉落表（主線 1-1~15-4、困難與活動打撈、鎖油與制空需求）: https://azurbuilder.com/chapters
 - 道具與裝備設計圖圖鑑: https://azurbuilder.com/items
 - 艦隊配隊與短網址分享器（自動過濾合法裝備與專屬兵裝，支援一鍵帶入 CD 調速）: https://azurbuilder.com/builder

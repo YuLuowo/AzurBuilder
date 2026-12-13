@@ -1,5 +1,6 @@
 "use client";
 
+import { Live2dViewer } from "@/components/live2d-viewer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -45,6 +46,7 @@ export function ShipDetailClient({
     Math.max(0, ship.variants.length - 1),
   );
   const [selectedSkinId, setSelectedSkinId] = useState(ship.defaultSkinId);
+  const [live2dMode, setLive2dMode] = useState(false);
   const [level, setLevel] = useState(125);
   const [intimacyKey, setIntimacyKey] = useState("love");
   const [skillLevel, setSkillLevel] = useState(10);
@@ -178,22 +180,68 @@ export function ShipDetailClient({
 
       {/* Main Split: Painting Left + Tabbed Reference Right */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Left: Painting & Skin Selector */}
+        {/* Left: Painting / Interactive Live2D & Skin Selector */}
         <Card className="lg:col-span-5">
           <CardContent className="p-4">
-            <div className="flex h-[420px] w-full items-center justify-center overflow-hidden rounded-md border border-zinc-800/80 bg-[#0c0c0f]">
-              {paintingUrl ? (
-                <img
-                  src={paintingUrl}
-                  alt={activeSkin?.name ?? ship.name}
-                  className="max-h-[400px] w-auto object-contain"
-                />
-              ) : (
-                <div className="px-6 text-center text-xs text-zinc-500">
-                  此換裝立繪尚未同步（Skin #{activeSkin?.skinId}）
+            {activeSkin?.assets.live2d ? (
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <div className="inline-flex rounded-md border border-zinc-800 bg-zinc-950 p-0.5 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => setLive2dMode(false)}
+                    className={`rounded px-2.5 py-1 transition-colors ${
+                      !live2dMode
+                        ? "bg-zinc-800 font-medium text-zinc-100"
+                        : "text-zinc-400 hover:text-zinc-200"
+                    }`}
+                  >
+                    靜態立繪
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLive2dMode(true)}
+                    className={`rounded px-2.5 py-1 transition-colors ${
+                      live2dMode
+                        ? "bg-amber-400/90 font-semibold text-zinc-950"
+                        : "text-amber-300 hover:text-amber-200"
+                    }`}
+                  >
+                    互動 Live2D
+                  </button>
                 </div>
-              )}
-            </div>
+                <Link
+                  href={`/live2d?skinId=${activeSkin.skinId}`}
+                  className="text-xs text-sky-400 hover:underline"
+                >
+                  大螢幕預覽 ↗
+                </Link>
+              </div>
+            ) : null}
+
+            {live2dMode && activeSkin?.assets.live2d ? (
+              <Live2dViewer
+                key={activeSkin.skinId}
+                modelUrl={activeSkin.assets.live2d}
+                skinId={activeSkin.skinId}
+                shipName={ship.name}
+                skinName={activeSkin.name}
+                heightClassName="h-[420px]"
+              />
+            ) : (
+              <div className="flex h-[420px] w-full items-center justify-center overflow-hidden rounded-md border border-zinc-800/80 bg-[#0c0c0f]">
+                {paintingUrl ? (
+                  <img
+                    src={paintingUrl}
+                    alt={activeSkin?.name ?? ship.name}
+                    className="max-h-[400px] w-auto object-contain"
+                  />
+                ) : (
+                  <div className="px-6 text-center text-xs text-zinc-500">
+                    此換裝立繪尚未同步（Skin #{activeSkin?.skinId}）
+                  </div>
+                )}
+              </div>
+            )}
 
             {ship.skins.length > 0 ? (
               <div className="mt-4 space-y-2.5">
@@ -210,6 +258,7 @@ export function ShipDetailClient({
                       type="button"
                       onClick={() => {
                         setSelectedSkinId(skin.skinId);
+                        if (!skin.assets.live2d) setLive2dMode(false);
                         setVoices(null);
                       }}
                       className={`cursor-pointer rounded border px-2.5 py-1 text-xs transition-colors ${
@@ -219,6 +268,11 @@ export function ShipDetailClient({
                       }`}
                     >
                       {skin.name}
+                      {skin.assets.live2d ? (
+                        <span className="ml-1.5 rounded bg-amber-400/20 px-1 text-[9px] font-semibold text-amber-300">
+                          L2D
+                        </span>
+                      ) : null}
                     </button>
                   ))}
                 </div>

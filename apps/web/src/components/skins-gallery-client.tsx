@@ -28,6 +28,7 @@ interface Props {
   initialFilters: {
     q: string;
     tag: string;
+    hasLive2d?: boolean;
     illustratorId: string;
     voiceActorId: string;
     page: number;
@@ -106,6 +107,7 @@ export function SkinsGalleryClient({
     const qs = new URLSearchParams();
     if (merged.q.trim()) qs.set("q", merged.q.trim());
     if (merged.tag) qs.set("tag", merged.tag);
+    if (merged.hasLive2d) qs.set("hasLive2d", "true");
     if (merged.illustratorId) qs.set("illustratorId", merged.illustratorId);
     if (merged.voiceActorId) qs.set("voiceActorId", merged.voiceActorId);
     if (merged.page > 1) qs.set("page", String(merged.page));
@@ -169,6 +171,7 @@ export function SkinsGalleryClient({
                   </Button>
                   {(initialFilters.q ||
                     initialFilters.tag ||
+                    initialFilters.hasLive2d ||
                     initialFilters.illustratorId ||
                     initialFilters.voiceActorId) && (
                     <Button
@@ -180,6 +183,7 @@ export function SkinsGalleryClient({
                         navigateGallery({
                           q: "",
                           tag: "",
+                          hasLive2d: false,
                           illustratorId: "",
                           voiceActorId: "",
                           page: 1,
@@ -195,12 +199,12 @@ export function SkinsGalleryClient({
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="mr-1 text-xs text-zinc-500">換裝標籤</span>
                 {TAG_CHIPS.map((t) => {
-                  const active = initialFilters.tag === t.code;
+                  const active = !initialFilters.hasLive2d && initialFilters.tag === t.code;
                   return (
                     <button
                       key={t.code || "all"}
                       type="button"
-                      onClick={() => navigateGallery({ tag: t.code, page: 1 })}
+                      onClick={() => navigateGallery({ tag: t.code, hasLive2d: false, page: 1 })}
                       className={`rounded-md border px-2.5 py-1 text-xs transition-colors ${
                         active
                           ? "border-zinc-400 bg-zinc-100 font-medium text-zinc-950"
@@ -211,6 +215,23 @@ export function SkinsGalleryClient({
                     </button>
                   );
                 })}
+                <button
+                  type="button"
+                  onClick={() =>
+                    navigateGallery({
+                      hasLive2d: !initialFilters.hasLive2d,
+                      tag: "",
+                      page: 1,
+                    })
+                  }
+                  className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
+                    initialFilters.hasLive2d
+                      ? "border-amber-400 bg-amber-400 text-zinc-950"
+                      : "border-amber-500/40 bg-amber-500/10 text-amber-300 hover:border-amber-400"
+                  }`}
+                >
+                  可互動 Live2D ▶
+                </button>
               </div>
 
               {(initialFilters.illustratorId || initialFilters.voiceActorId) && (
@@ -278,6 +299,11 @@ export function SkinsGalleryClient({
                         </div>
                       )}
                       <div className="absolute top-1.5 left-1.5 flex flex-wrap gap-1">
+                        {skin.live2dUrl && (
+                          <span className="rounded bg-emerald-500/90 px-1.5 py-0.5 text-[9px] font-bold text-zinc-950">
+                            可互動 ▶
+                          </span>
+                        )}
                         {hasL2dPlus && (
                           <span className="rounded bg-rose-500/90 px-1.5 py-0.5 text-[9px] font-bold text-white">
                             L2D+
@@ -569,8 +595,24 @@ export function SkinsGalleryClient({
                 </div>
               </div>
 
-              <div className="border-t border-zinc-800 pt-3">
-                <Button asChild className="w-full" size="sm">
+              <div className="space-y-2 border-t border-zinc-800 pt-3">
+                {lightboxSkin.live2dUrl ? (
+                  <Button
+                    asChild
+                    className="w-full bg-amber-400 text-zinc-950 hover:bg-amber-300"
+                    size="sm"
+                  >
+                    <Link href={`/live2d?skinId=${lightboxSkin.skinId}`}>
+                      ▶ 啟動 Live2D 互動預覽室
+                    </Link>
+                  </Button>
+                ) : null}
+                <Button
+                  asChild
+                  variant={lightboxSkin.live2dUrl ? "outline" : "default"}
+                  className="w-full"
+                  size="sm"
+                >
                   <Link href={`/ships/${lightboxSkin.groupId}`}>
                     前往 {lightboxSkin.shipName} 完整圖鑑 →
                   </Link>

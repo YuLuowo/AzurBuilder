@@ -482,6 +482,7 @@ export class ShipsService {
     illustratorId?: number;
     voiceActorId?: number;
     nonDefaultOnly?: boolean;
+    hasLive2d?: boolean;
     page: number;
     pageSize: number;
   }): Promise<PaginatedResponse<SkinGalleryItem>> {
@@ -490,8 +491,11 @@ export class ShipsService {
     }
 
     const conditions = [];
-    if (params.nonDefaultOnly) {
+    if (params.nonDefaultOnly && !params.hasLive2d) {
       conditions.push(sql`${shipSkins.groupIndex} > 0`);
+    }
+    if (params.hasLive2d) {
+      conditions.push(sql`COALESCE(${shipSkins.assets}->>'live2d', '') <> ''`);
     }
     if (params.tag !== undefined) {
       conditions.push(sql`${shipSkins.tags} @> ${JSON.stringify([params.tag])}::jsonb`);
@@ -565,6 +569,7 @@ export class ShipsService {
         iconPath: r.assets?.icon ?? null,
         paintingPath: r.assets?.painting ?? null,
         bannerPath: r.assets?.banner ?? null,
+        live2dUrl: r.assets?.live2d ?? null,
       })),
       total,
       page: params.page,

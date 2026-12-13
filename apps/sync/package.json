@@ -11,6 +11,7 @@
     "sync:ships": "tsx src/cli.ts ships",
     "sync:equipments": "tsx src/cli.ts equipments",
     "sync:chapters": "tsx src/cli.ts chapters",
+    "sync:live2d": "tsx src/cli.ts live2d",
     "sync:images": "tsx src/cli.ts images"
   },
   "dependencies": {

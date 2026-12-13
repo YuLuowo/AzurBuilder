@@ -22,6 +22,7 @@ export default async function SkinsPage({ searchParams }: SkinsPageProps) {
   const tab = pickStr(sp.tab) === "voices" ? "voices" : "gallery";
   const q = pickStr(sp.q) ?? "";
   const tag = pickStr(sp.tag) ?? "";
+  const hasLive2d = pickStr(sp.hasLive2d) === "true";
   const illustratorId = pickStr(sp.illustratorId) ?? "";
   const voiceActorId = pickStr(sp.voiceActorId) ?? "";
   const page = pickStr(sp.page) ?? "1";
@@ -33,6 +34,7 @@ export default async function SkinsPage({ searchParams }: SkinsPageProps) {
   });
   if (tab === "gallery" && q) galleryQs.set("q", q);
   if (tag) galleryQs.set("tag", tag);
+  if (hasLive2d) galleryQs.set("hasLive2d", "true");
   if (illustratorId) galleryQs.set("illustratorId", illustratorId);
   if (voiceActorId) galleryQs.set("voiceActorId", voiceActorId);
 
@@ -80,6 +82,7 @@ export default async function SkinsPage({ searchParams }: SkinsPageProps) {
         initialFilters={{
           q,
           tag,
+          hasLive2d,
           illustratorId,
           voiceActorId,
           page: Number(page) || 1,
